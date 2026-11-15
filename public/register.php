@@ -158,10 +158,9 @@ $invalid = static function (string $key) use ($errors): string {
     return isset($errors[$key]) ? ' aria-invalid="true"' : '';
 };
 
-page_header('Register', 'register');
+page_header('Register', 'register', 'auth-page auth-wide');
 ?>
-<main class="container">
-    <div class="card">
+<?php auth_card_open('Join the secure booking system', true); ?>
         <div class="eyebrow">Create your player account</div>
         <h1>Register</h1>
         <p class="muted">All fields marked <span class="req">*</span> are required. Every rule is checked
@@ -425,6 +424,5 @@ page_header('Register', 'register');
                 <a class="btn secondary" href="<?= e(url('login.php')) ?>">I already have an account</a>
             </div>
         </form>
-    </div>
-</main>
+<?php auth_card_close(); ?>
 <?php page_footer(['register.js']); ?>

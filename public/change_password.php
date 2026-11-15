@@ -92,10 +92,9 @@ if (is_post()) {
 $reset = $_SESSION['reset'] ?? null;
 $token = (string) ($_GET['token'] ?? $_POST['token'] ?? '');
 
-page_header('Change Password', 'change');
+page_header('Change Password', 'change', 'auth-page');
 ?>
-<main class="container narrow">
-    <div class="card">
+<?php auth_card_open('Set a new password'); ?>
         <div class="eyebrow">Account recovery · Final step</div>
         <h1>Change Password</h1>
         <p>Your security answer and reset OTP were verified. Choose a new password. This page is
@@ -134,6 +133,5 @@ page_header('Change Password', 'change');
                 <a class="btn secondary" href="<?= e(url('login.php')) ?>">Cancel</a>
             </div>
         </form>
-    </div>
-</main>
+<?php auth_card_close(); ?>
 <?php page_footer(['change-password.js']); ?>

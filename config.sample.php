@@ -8,7 +8,7 @@ return [
     'app' => [
         // Your approved prospect name. It is printed ABOVE the header on every page.
         'name'        => 'Pickleball Court Booking System',
-        'short_name'  => 'Pickleball',
+        'short_name'  => 'PickleBall',
         // Used in the footer: © 2026 <owner>. All rights reserved.
         'owner'       => 'Your Full Name',
         'timezone'    => 'Asia/Manila',

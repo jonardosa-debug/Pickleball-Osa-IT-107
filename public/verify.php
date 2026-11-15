@@ -76,10 +76,9 @@ if (!$pending) {
 $resendAt = (int) ($pending['last_sent'] ?? time()) + (int) config('security.otp_resend_cooldown', 60);
 $expires = (new DateTimeImmutable('now'))->modify('+' . $s['otp_expiry_minutes'] . ' minutes');
 
-page_header('Verify your email', 'verify');
+page_header('Verify your email', 'verify', 'auth-page');
 ?>
-<main class="container narrow">
-    <div class="card">
+<?php auth_card_open('Confirm your email to finish'); ?>
         <div class="eyebrow">Registration · Step 2 of 2</div>
         <h1>Verify your email</h1>
         <p>We sent a six-digit code to <strong><?= e(mask_email((string) $pending['email'])) ?></strong>.
@@ -118,6 +117,5 @@ page_header('Verify your email', 'verify');
 
         <p class="small muted mt-20">Wrong email address?
             <a href="<?= e(url('register.php')) ?>">Start the registration again</a>.</p>
-    </div>
-</main>
+<?php auth_card_close(); ?>
 <?php page_footer(); ?>

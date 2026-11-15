@@ -110,10 +110,9 @@ $lockRemaining = max(0, $lockUntil - time());
 $ipRemaining = max(0, $ipUntil - time());
 $loginBlocked = $lockRemaining > 0 || $ipRemaining > 0;
 
-page_header('Log-in', 'login');
+page_header('Log-in', 'login', 'auth-page');
 ?>
-<main class="container narrow">
-    <div class="card">
+<?php auth_card_open('Sign in to your account'); ?>
         <div class="eyebrow">Player log-in</div>
         <h1>Log in</h1>
         <p class="muted">Enter your username and password. A six-digit code will be sent to your email
@@ -194,6 +193,5 @@ page_header('Log-in', 'login');
         </p>
         <p class="small muted">A failed CAPTCHA does not count as a failed log-in. A wrong username and a
             wrong password always show the same message.</p>
-    </div>
-</main>
+<?php auth_card_close(); ?>
 <?php page_footer(); ?>

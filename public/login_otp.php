@@ -69,10 +69,9 @@ if (!$pending) {
 $resendAt = (int) ($pending['last_sent'] ?? time()) + (int) config('security.otp_resend_cooldown', 60);
 $expires = (new DateTimeImmutable('now'))->modify('+' . $s['otp_expiry_minutes'] . ' minutes');
 
-page_header('Log-in code', 'login');
+page_header('Log-in code', 'login', 'auth-page');
 ?>
-<main class="container narrow">
-    <div class="card">
+<?php auth_card_open('Check your inbox for the code'); ?>
         <div class="eyebrow">Log-in · Step 2 of 2</div>
         <h1>Enter your log-in code</h1>
         <p>We sent a six-digit code to <strong><?= e(mask_email((string) $pending['email'])) ?></strong>.
@@ -110,6 +109,5 @@ page_header('Log-in code', 'login');
         </form>
 
         <p class="small muted mt-20"><a href="<?= e(url('login.php')) ?>">Back to log-in</a></p>
-    </div>
-</main>
+<?php auth_card_close(); ?>
 <?php page_footer(); ?>

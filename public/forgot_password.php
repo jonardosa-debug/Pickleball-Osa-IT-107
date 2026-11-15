@@ -182,10 +182,9 @@ if (is_post()) {
 $reset = $_SESSION['reset'] ?? null;
 $step = $reset ? (int) $reset['step'] : 1;
 
-page_header('Forgot Password', 'forgot');
+page_header('Forgot Password', 'forgot', 'auth-page');
 ?>
-<main class="container narrow">
-    <div class="card">
+<?php auth_card_open('Recover access to your account'); ?>
         <div class="eyebrow">Account recovery</div>
         <h1>Forgot Password</h1>
 
@@ -291,6 +290,5 @@ page_header('Forgot Password', 'forgot');
         <?php endif; ?>
 
         <p class="small muted mt-20"><a href="<?= e(url('login.php')) ?>">Back to log-in</a></p>
-    </div>
-</main>
+<?php auth_card_close(); ?>
 <?php page_footer(); ?>

@@ -6,7 +6,7 @@ declare(strict_types=1);
  * Every page uses these two functions, so the layout never drifts.
  */
 
-function page_header(string $title, string $active = ''): void
+function page_header(string $title, string $active = '', string $bodyClass = ''): void
 {
     $app = (string) config('app.name');
     $user = current_user();
@@ -48,14 +48,15 @@ function page_header(string $title, string $active = ''): void
     <title><?= e($title) ?> · <?= e($app) ?></title>
     <link rel="stylesheet" href="<?= e(asset('css/styles.css')) ?>">
 </head>
-<body data-idle-seconds="<?= (int) $idleSeconds ?>" data-idle-warning="60"
+<body<?= $bodyClass !== '' ? ' class="' . e($bodyClass) . '"' : '' ?>
+      data-idle-seconds="<?= (int) $idleSeconds ?>" data-idle-warning="60"
       data-login-url="<?= e(url('login.php?timeout=1')) ?>"
       data-ping-url="<?= e(url('api/ping.php')) ?>">
 <div class="prospect-name"><?= e($app) ?></div>
 <header class="site-header">
     <div class="header-inner">
         <a class="brand" href="<?= e(url('index.php')) ?>">
-            <span class="brand-mark" aria-hidden="true">🏓</span>
+            <img class="brand-mark" src="<?= e(asset('img/ball-logo.svg')) ?>" alt="" width="34" height="26" aria-hidden="true">
             <span><?= e((string) config('app.short_name', 'Pickleball')) ?></span>
         </a>
         <nav class="site-nav" aria-label="Main navigation">
@@ -109,5 +110,41 @@ function page_footer(array $scripts = []): void
 <?php endforeach; ?>
 </body>
 </html>
+<?php
+}
+
+/**
+ * Opens the auth card used by log-in, registration, OTP, verification and
+ * password-recovery pages: a blurred court background with a centred card
+ * that has a dark-green brand head and a curved gold edge.
+ *
+ * @param string $tagline Short line shown under the brand inside the head.
+ * @param bool   $wide    Wider card for the long registration form.
+ */
+function auth_card_open(string $tagline, bool $wide = false): void
+{
+    $brand = (string) config('app.short_name', 'Pickleball');
+    $split = strripos($brand, 'ball');
+    $light = $split !== false && $split > 0 ? substr($brand, 0, $split) : $brand;
+    $gold = $split !== false && $split > 0 ? substr($brand, $split) : '';
+    ?>
+<main class="auth-shell">
+    <section class="auth-card<?= $wide ? ' wide' : '' ?>">
+        <div class="auth-card-head">
+            <img class="auth-logo" src="<?= e(asset('img/ball-logo.svg')) ?>" alt="" width="58" height="44">
+            <p class="auth-brand"><?= e($light) ?><span class="gold"><?= e($gold) ?></span></p>
+            <p class="auth-tagline"><?= e($tagline) ?></p>
+        </div>
+        <div class="auth-card-body">
+<?php
+}
+
+/** Closes the card opened by auth_card_open(). */
+function auth_card_close(): void
+{
+    ?>
+        </div>
+    </section>
+</main>
 <?php
 }
