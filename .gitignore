@@ -1,0 +1,17 @@
+# Secrets — never commit
+/config.php
+/vendor/
+/logs/*.log
+/logs/mail/
+/logs/error.log
+
+# Local data / editor files
+/data/
+/.env
+/.vscode/
+*.log
+Thumbs.db
+.DS_Store
+
+# The original Node.js prototype is kept only as a local reference.
+/pickleball-system/

@@ -1,0 +1,19 @@
+# Project root is NOT the web root. Only public/ should be served.
+Options -Indexes
+DirectoryIndex public/index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^$ public/ [R=302,L]
+</IfModule>
+
+# Secrets and server-side code must never be downloaded.
+<FilesMatch "^(config\.php|config\.sample\.php|\.gitignore|composer\.(json|lock))$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
