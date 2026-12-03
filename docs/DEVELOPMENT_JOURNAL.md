@@ -50,6 +50,16 @@ One entry per week, written as the work happened. Read for honesty, not polish.
 | **What I learned about security** | *(to be filled in)* |
 | **Commits this week** | *(recorded as they are made)* |
 
+## Week 5 ??30 November ??3 December 2026
+
+| | |
+|---|---|
+| **What I built this week** | Final verification pass before submission. Re-ran both harnesses against the live server, fixed the mailer so a rejected/failed SMTP send falls back to the `.eml` log instead of losing the OTP, aligned the demo seeder and smoke test with the documented `jonardosa` administrator, and vendored PHPMailer so a fresh clone works without Composer. |
+| **Where I got stuck** | The smoke test still logged in as `admin` even though the README, dump and self-test all use `jonardosa`; the mismatch only appeared when the two harnesses were run one after the other. |
+| **How I solved it** | Made `jonardosa` the single canonical admin in `seed_demo.php` and `smoke_test.php`, then re-ran `selftest.php` (51/51) and `smoke_test.php` (68/68) to confirm the dashboard and recovery flows. |
+| **What I learned about security** | A mail failure must never silently destroy a one-time code. Checking `send()`'s return value, not only catching exceptions, closes the gap where PHPMailer reports failure without throwing. |
+| **Commits this week** | Three focused commits: SMTP fallback, demo-admin consistency, and vendored dependency. |
+
 ---
 
 ## Checkpoint evidence
