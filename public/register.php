@@ -81,8 +81,12 @@ if (is_post()) {
                     'INSERT INTO auth_answers (id_number, question_code, question_text, answer_hash, created_at)
                      VALUES (?, ?, ?, ?, ?)'
                 );
-                foreach ($s['questions'] as $i => $question) {
-                    $answer = (string) ($_POST['auth_answer_' . ($i + 1)] ?? '');
+                foreach ($result['questions'] as $i => $code) {
+                    $question = question_by_code($code);
+                    if ($question === null) {
+                        continue;
+                    }
+                    $answer = (string) ($_POST['auth_answer_' . $i] ?? '');
                     $answerStmt->execute([
                         $result['values']['id_number'],
                         $question['code'],
@@ -173,8 +177,11 @@ page_header('Register', 'register', 'auth-page auth-wide');
         <?php if ($generalError): ?>
             <div class="alert alert-error" role="alert"><?= e($generalError) ?></div>
         <?php endif; ?>
+        <div class="alert alert-error" id="client-error-summary" role="alert" hidden>
+            Please fix the errors marked below. Your account was not saved.
+        </div>
 
-        <form id="register-form" method="post" action="<?= e(url('register.php')) ?>"
+        <form id="register-form" method="post" action="<?= e(url('register.php')) ?>" novalidate
               data-name-max="<?= (int) $s['name_max'] ?>"
               data-username-min="<?= (int) $s['username_min'] ?>"
               data-username-max="<?= (int) $s['username_max'] ?>"
@@ -186,7 +193,18 @@ page_header('Register', 'register', 'auth-page auth-wide');
                 <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
             </div>
 
-            <fieldset>
+            <div class="wizard-progress" id="register-wizard-progress" hidden>
+                <div class="wizard-progress-head">
+                    <span class="wizard-count" id="register-wizard-count" aria-live="polite">Step 1 of 6</span>
+                    <span class="wizard-step-name" id="register-wizard-title">Personal information</span>
+                </div>
+                <div class="wizard-track" id="register-wizard-bar" role="progressbar" aria-label="Registration progress"
+                     aria-valuemin="1" aria-valuemax="6" aria-valuenow="1">
+                    <span class="wizard-fill" id="register-wizard-fill"></span>
+                </div>
+            </div>
+
+            <fieldset data-step="1" data-step-title="Personal information">
                 <legend>Personal information</legend>
                 <div class="form-grid">
                     <div class="field span-4">
@@ -199,19 +217,21 @@ page_header('Register', 'register', 'auth-page auth-wide');
                     <div class="field span-4">
                         <label for="first_name">First Name<span class="req">*</span></label>
                         <input type="text" id="first_name" name="first_name" value="<?= $v('first_name') ?>"
-                               maxlength="<?= (int) $s['name_max'] ?>" required<?= $invalid('first_name') ?>>
+                               maxlength="<?= (int) $s['name_max'] ?>" placeholder="Juan Carlo" required<?= $invalid('first_name') ?>>
                         <span class="field-error" id="first_name-error"><?= e($err('first_name')) ?></span>
                     </div>
                     <div class="field span-4">
                         <label for="middle_name">Middle Name<span class="optional">optional</span></label>
                         <input type="text" id="middle_name" name="middle_name" value="<?= $v('middle_name') ?>"
-                               maxlength="<?= (int) $s['name_max'] ?>"<?= $invalid('middle_name') ?>>
+                               maxlength="<?= (int) $s['name_max'] ?>" placeholder="Reyes" aria-describedby="middle_name-hint"<?= $invalid('middle_name') ?>>
+                        <span class="field-hint" id="middle_name-hint">Optional. 2–<?= (int) $s['name_max'] ?> characters.
+                            <span class="char-count" id="middle_name-count" data-max="<?= (int) $s['name_max'] ?>"><?= mb_strlen((string) ($values['middle_name'] ?? '')) ?>/<?= (int) $s['name_max'] ?></span></span>
                         <span class="field-error" id="middle_name-error"><?= e($err('middle_name')) ?></span>
                     </div>
                     <div class="field span-4">
                         <label for="family_name">Family Name<span class="req">*</span></label>
                         <input type="text" id="family_name" name="family_name" value="<?= $v('family_name') ?>"
-                               maxlength="<?= (int) $s['name_max'] ?>" required<?= $invalid('family_name') ?>>
+                               maxlength="<?= (int) $s['name_max'] ?>" placeholder="Dela Cruz" required<?= $invalid('family_name') ?>>
                         <span class="field-error" id="family_name-error"><?= e($err('family_name')) ?></span>
                     </div>
                     <div class="field span-4">
@@ -244,62 +264,62 @@ page_header('Register', 'register', 'auth-page auth-wide');
                 </div>
             </fieldset>
 
-            <fieldset>
+            <fieldset data-step="2" data-step-title="Address">
                 <legend>Address</legend>
                 <div class="form-grid">
                     <div class="field span-6">
                         <label for="purok_street">Purok / Street<span class="req">*</span></label>
                         <input type="text" id="purok_street" name="purok_street" value="<?= $v('purok_street') ?>"
-                               maxlength="50" required<?= $invalid('purok_street') ?>>
+                               maxlength="50" placeholder="Purok 3, Rizal Street" required<?= $invalid('purok_street') ?>>
                         <span class="field-error" id="purok_street-error"><?= e($err('purok_street')) ?></span>
                     </div>
                     <div class="field span-6">
                         <label for="barangay">Barangay<span class="req">*</span></label>
                         <input type="text" id="barangay" name="barangay" value="<?= $v('barangay') ?>"
-                               maxlength="50" required<?= $invalid('barangay') ?>>
+                               maxlength="50" placeholder="Holy Redeemer" required<?= $invalid('barangay') ?>>
                         <span class="field-error" id="barangay-error"><?= e($err('barangay')) ?></span>
                     </div>
                     <div class="field span-6">
                         <label for="municipality">Municipality / City<span class="req">*</span></label>
                         <input type="text" id="municipality" name="municipality" value="<?= $v('municipality') ?>"
-                               maxlength="50" required<?= $invalid('municipality') ?>>
+                               maxlength="50" placeholder="Butuan City" required<?= $invalid('municipality') ?>>
                         <span class="field-error" id="municipality-error"><?= e($err('municipality')) ?></span>
                     </div>
                     <div class="field span-6">
                         <label for="province">Province<span class="req">*</span></label>
                         <input type="text" id="province" name="province" value="<?= $v('province') ?>"
-                               maxlength="50" required<?= $invalid('province') ?>>
+                               maxlength="50" placeholder="Agusan del Norte" required<?= $invalid('province') ?>>
                         <span class="field-error" id="province-error"><?= e($err('province')) ?></span>
                     </div>
                     <div class="field span-6">
                         <label for="country">Country<span class="req">*</span></label>
                         <input type="text" id="country" name="country" value="<?= $v('country', 'Philippines') ?>"
-                               maxlength="50" required<?= $invalid('country') ?>>
+                               maxlength="50" placeholder="Philippines" required<?= $invalid('country') ?>>
                         <span class="field-error" id="country-error"><?= e($err('country')) ?></span>
                     </div>
                     <div class="field span-6">
                         <label for="zip_code">ZIP Code<span class="req">*</span></label>
                         <input type="text" id="zip_code" name="zip_code" value="<?= $v('zip_code') ?>"
-                               maxlength="4" inputmode="numeric" required<?= $invalid('zip_code') ?>>
+                               maxlength="4" inputmode="numeric" placeholder="8600" required<?= $invalid('zip_code') ?>>
                         <span class="field-error" id="zip_code-error"><?= e($err('zip_code')) ?></span>
                     </div>
                 </div>
             </fieldset>
 
-            <fieldset>
+            <fieldset data-step="3" data-step-title="Account and contact">
                 <legend>Account and contact</legend>
                 <div class="form-grid">
                     <div class="field span-6">
                         <label for="email">Email<span class="req">*</span></label>
                         <input type="email" id="email" name="email" value="<?= $v('email') ?>"
-                               maxlength="100" required<?= $invalid('email') ?>>
+                               maxlength="100" placeholder="juan.delacruz@gmail.com" required<?= $invalid('email') ?>>
                         <span class="field-hint">Use a real inbox you can open on demo day. OTPs and alerts are sent here.</span>
                         <span class="field-error" id="email-error"><?= e($err('email')) ?></span>
                     </div>
                     <div class="field span-6">
                         <label for="username">Username<span class="req">*</span></label>
                         <input type="text" id="username" name="username" value="<?= $v('username') ?>"
-                               maxlength="<?= (int) $s['username_max'] ?>" required<?= $invalid('username') ?>>
+                               maxlength="<?= (int) $s['username_max'] ?>" placeholder="juandelacruz" required<?= $invalid('username') ?>>
                         <span class="field-hint">Letters and digits only; starts with a letter;
                             <?= (int) $s['username_min'] ?>–<?= (int) $s['username_max'] ?> characters.
                             Availability is checked as you type.</span>
@@ -308,7 +328,8 @@ page_header('Register', 'register', 'auth-page auth-wide');
                     <div class="field span-6">
                         <label for="password">Password<span class="req">*</span></label>
                         <div class="password-wrap">
-                            <input type="password" id="password" name="password" maxlength="64" required<?= $invalid('password') ?>>
+                            <input type="password" id="password" name="password" maxlength="64"
+                                   placeholder="At least <?= (int) $s['password_min'] ?> characters" required<?= $invalid('password') ?>>
                             <button type="button" class="show-password" data-toggle-password="password" aria-pressed="false">Show</button>
                         </div>
                         <div class="strength">
@@ -322,7 +343,8 @@ page_header('Register', 'register', 'auth-page auth-wide');
                     <div class="field span-6">
                         <label for="password_confirm">Re-enter Password<span class="req">*</span></label>
                         <div class="password-wrap">
-                            <input type="password" id="password_confirm" name="password_confirm" maxlength="64" required>
+                            <input type="password" id="password_confirm" name="password_confirm" maxlength="64"
+                                   placeholder="Type the same password again" required>
                             <button type="button" class="show-password" data-toggle-password="password_confirm" aria-pressed="false">Show</button>
                         </div>
                         <span class="field-error" id="password_confirm-error"></span>
@@ -330,14 +352,15 @@ page_header('Register', 'register', 'auth-page auth-wide');
                     <div class="field span-6">
                         <label for="emergency_contact">Emergency Contact Number<span class="req">*</span></label>
                         <input type="text" id="emergency_contact" name="emergency_contact"
-                               value="<?= $v('emergency_contact') ?>" maxlength="11" inputmode="numeric" required<?= $invalid('emergency_contact') ?>>
+                               value="<?= $v('emergency_contact') ?>" maxlength="11" inputmode="numeric"
+                               placeholder="09123456789" required<?= $invalid('emergency_contact') ?>>
                         <span class="field-hint">11 digits, starting with 09.</span>
                         <span class="field-error" id="emergency_contact-error"><?= e($err('emergency_contact')) ?></span>
                     </div>
                 </div>
             </fieldset>
 
-            <fieldset>
+            <fieldset data-step="4" data-step-title="Pickleball profile">
                 <legend>Pickleball profile</legend>
                 <div class="form-grid">
                     <div class="field span-4">
@@ -353,7 +376,7 @@ page_header('Register', 'register', 'auth-page auth-wide');
                     <div class="field span-4">
                         <label for="years_playing">Years Playing<span class="req">*</span></label>
                         <input type="number" id="years_playing" name="years_playing" min="0" max="60" step="1"
-                               value="<?= $v('years_playing') ?>" required<?= $invalid('years_playing') ?>>
+                               value="<?= $v('years_playing') ?>" placeholder="0" required<?= $invalid('years_playing') ?>>
                         <span class="field-error" id="years_playing-error"><?= e($err('years_playing')) ?></span>
                     </div>
                     <div class="field span-4">
@@ -368,7 +391,7 @@ page_header('Register', 'register', 'auth-page auth-wide');
                     </div>
                     <div class="field span-12">
                         <label for="medical_notes">Medical Notes / Known Allergies<span class="optional">optional</span></label>
-                        <textarea id="medical_notes" name="medical_notes" maxlength="500"<?= $invalid('medical_notes') ?>><?= $v('medical_notes') ?></textarea>
+                        <textarea id="medical_notes" name="medical_notes" maxlength="500" placeholder="Example: allergic to pollen"<?= $invalid('medical_notes') ?>><?= $v('medical_notes') ?></textarea>
                         <span class="field-hint">Letters, numbers, commas, periods, hyphens and spaces; at most 500 characters.
                             This sensitive field is encrypted with AES-256-GCM in the database.</span>
                         <span class="field-error" id="medical_notes-error"><?= e($err('medical_notes')) ?></span>
@@ -376,24 +399,54 @@ page_header('Register', 'register', 'auth-page auth-wide');
                 </div>
             </fieldset>
 
-            <fieldset>
+            <fieldset data-step="5" data-step-title="Authentication questions">
                 <legend>Authentication questions</legend>
-                <p class="field-hint">These three questions come from your seed. Answers are 2–50 characters,
-                    letters and spaces only, and are stored hashed.</p>
+                <p class="field-hint">Choose three different questions from the bank. A question you already
+                    picked disappears from the other lists so the same question cannot be used twice.
+                    Answers are 2–50 characters, letters and spaces only, and are stored hashed.</p>
+                <?php
+                $questionOptions = question_options();
+                $chosenQuestions = [];
+                for ($i = 1; $i <= 3; $i++) {
+                    if (is_post()) {
+                        $chosenQuestions[$i] = strtoupper(trim((string) ($_POST['auth_question_' . $i] ?? '')));
+                    } else {
+                        $chosenQuestions[$i] = '';
+                    }
+                }
+                ?>
                 <div class="form-grid">
-                    <?php foreach ($s['questions'] as $i => $question): $n = $i + 1; ?>
+                    <?php for ($n = 1; $n <= 3; $n++): ?>
+                        <?php
+                        $takenEarlier = [];
+                        for ($j = 1; $j < $n; $j++) {
+                            $takenEarlier[$chosenQuestions[$j]] = true;
+                        }
+                        ?>
                         <div class="field span-12">
-                            <label for="auth_answer_<?= $n ?>">Question <?= chr(64 + $n) ?>:
-                                <?= e($question['text']) ?><span class="req">*</span></label>
+                            <label for="auth_question_<?= $n ?>">Question <?= chr(64 + $n) ?><span class="req">*</span></label>
+                            <select id="auth_question_<?= $n ?>" name="auth_question_<?= $n ?>" required<?= $invalid('auth_question_' . $n) ?>>
+                                <option value="">Select one</option>
+                                <?php foreach ($questionOptions as $code => $text): ?>
+                                    <option value="<?= e($code) ?>"
+                                        <?= $chosenQuestions[$n] === $code ? 'selected' : '' ?>
+                                        <?= isset($takenEarlier[$code]) && $chosenQuestions[$n] !== $code ? 'hidden disabled' : '' ?>><?= e($text) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                            <span class="field-error" id="auth_question_<?= $n ?>-error"><?= e($err('auth_question_' . $n)) ?></span>
+                        </div>
+                        <div class="field span-12">
+                            <label for="auth_answer_<?= $n ?>">Answer to question <?= chr(64 + $n) ?><span class="req">*</span></label>
                             <input type="text" id="auth_answer_<?= $n ?>" name="auth_answer_<?= $n ?>"
-                                   maxlength="50" required<?= $invalid('auth_answer_' . $n) ?>>
+                                   value="<?= $v('auth_answer_' . $n) ?>" maxlength="50" placeholder="Letters and spaces only"
+                                   required<?= $invalid('auth_answer_' . $n) ?>>
                             <span class="field-error" id="auth_answer_<?= $n ?>-error"><?= e($err('auth_answer_' . $n)) ?></span>
                         </div>
-                    <?php endforeach; ?>
+                    <?php endfor; ?>
                 </div>
             </fieldset>
 
-            <fieldset>
+            <fieldset data-step="6" data-step-title="Privacy consent and bot protection">
                 <legend>Privacy consent and bot protection</legend>
                 <div class="field">
                     <label class="checkbox-row" for="consent">
@@ -420,9 +473,13 @@ page_header('Register', 'register', 'auth-page auth-wide');
             </fieldset>
 
             <div class="actions">
-                <button type="submit" class="btn">Create account</button>
+                <div class="wizard-nav" id="register-wizard-nav" hidden>
+                    <button type="button" class="btn secondary" id="register-back" hidden>Back</button>
+                    <button type="button" class="btn" id="register-next">Next</button>
+                </div>
+                <button type="submit" class="btn" id="register-submit">Create account</button>
                 <a class="btn secondary" href="<?= e(url('login.php')) ?>">I already have an account</a>
             </div>
         </form>
 <?php auth_card_close(); ?>
-<?php page_footer(['register.js']); ?>
+<?php page_footer(['register.js', 'register-wizard.js']); ?>

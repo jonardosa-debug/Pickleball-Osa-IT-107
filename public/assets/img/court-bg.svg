@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d3a26"/>
+      <stop offset="0.48" stop-color="#31512f"/>
+      <stop offset="1" stop-color="#1a2b18"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.82" cy="0.18" r="0.5">
+      <stop offset="0" stop-color="#e8d45a" stop-opacity="0.5"/>
+      <stop offset="0.45" stop-color="#c9b53d" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#c9b53d" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="courtGlow" cx="0.5" cy="0.72" r="0.6">
+      <stop offset="0" stop-color="#7d9d52" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#7d9d52" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="paddle" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#253a2b"/>
+      <stop offset="1" stop-color="#0d1711"/>
+    </linearGradient>
+    <linearGradient id="ball" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f4e35a"/>
+      <stop offset="1" stop-color="#b8c31d"/>
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="22"/>
+    </filter>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#000" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <rect width="1600" height="900" fill="url(#sun)"/>
+  <rect width="1600" height="900" fill="url(#courtGlow)"/>
+
+  <!-- Court perspective -->
+  <g fill="none" stroke="#e9f4ea" stroke-linecap="round">
+    <g opacity="0.15" stroke-width="3">
+      <path d="M240 900 L640 360 L960 360 L1360 900"/>
+      <path d="M120 900 L560 360 L1040 360 L1480 900"/>
+      <path d="M20 900 L480 360 L1120 360 L1580 900"/>
+      <path d="M560 360 L1040 360"/>
+      <path d="M410 560 L1190 560"/>
+      <path d="M310 730 L1290 730"/>
+      <path d="M240 900 L1360 900"/>
+    </g>
+    <g opacity="0.55" stroke-width="5">
+      <path d="M700 360 L700 900"/>
+      <path d="M900 360 L900 900"/>
+      <path d="M120 900 L560 360 L1040 360 L1480 900"/>
+      <path d="M640 360 L960 360"/>
+    </g>
+    <g opacity="0.28" stroke-width="3">
+      <path d="M640 360 L640 900"/>
+      <path d="M960 360 L960 900"/>
+      <path d="M410 560 L1190 560"/>
+    </g>
+  </g>
+
+  <!-- Net -->
+  <g opacity="0.58">
+    <path d="M190 560 L1410 560" stroke="#eef7ee" stroke-width="8" stroke-linecap="round"/>
+    <path d="M240 548 L240 760" stroke="#d9e8db" stroke-width="6"/>
+    <path d="M1360 548 L1360 760" stroke="#d9e8db" stroke-width="6"/>
+    <path d="M250 590 L1350 590" stroke="#eef7ee" stroke-width="2" opacity="0.55"/>
+    <path d="M260 626 L1340 626" stroke="#eef7ee" stroke-width="2" opacity="0.45"/>
+    <path d="M272 662 L1328 662" stroke="#eef7ee" stroke-width="2" opacity="0.35"/>
+  </g>
+
+  <!-- Yellow accent arcs -->
+  <path d="M-130 30 C120 150 240 330 250 520 L0 520 L0 0 L-130 0 Z" fill="#f4cf18" opacity="0.95"/>
+  <path d="M1730 870 C1480 760 1370 610 1360 440 L1600 440 L1600 900 L1730 900 Z" fill="#f4cf18" opacity="0.92"/>
+
+  <!-- Paddle -->
+  <g transform="translate(1170 610) rotate(-18)" filter="url(#shadow)">
+    <rect x="118" y="154" width="54" height="250" rx="27" fill="#101a12"/>
+    <rect x="126" y="160" width="12" height="228" rx="6" fill="#283a2c" opacity="0.7"/>
+    <rect x="96" y="380" width="98" height="34" rx="17" fill="#0f1711"/>
+    <path d="M144 8 C236 8 300 82 300 176 C300 270 238 342 144 342 C50 342 -12 270 -12 176 C-12 82 52 8 144 8 Z" fill="url(#paddle)"/>
+    <path d="M144 32 C216 32 276 94 276 176 C276 258 218 318 144 318 C70 318 12 258 12 176 C12 94 72 32 144 32 Z" fill="none" stroke="#5f7a5e" stroke-width="7" opacity="0.55"/>
+  </g>
+
+  <!-- Ball -->
+  <g transform="translate(1420 800)" filter="url(#shadow)">
+    <circle r="74" fill="url(#ball)"/>
+    <circle cx="-24" cy="-18" r="8" fill="#81920e" opacity="0.7"/>
+    <circle cx="15" cy="-31" r="8" fill="#81920e" opacity="0.7"/>
+    <circle cx="34" cy="9" r="8" fill="#81920e" opacity="0.7"/>
+    <circle cx="-8" cy="24" r="8" fill="#81920e" opacity="0.7"/>
+    <circle cx="-34" cy="19" r="8" fill="#81920e" opacity="0.7"/>
+  </g>
+
+  <!-- Soft light shading -->
+  <ellipse cx="780" cy="720" rx="620" ry="180" fill="#d9e8b2" opacity="0.06" filter="url(#soft)"/>
+</svg>

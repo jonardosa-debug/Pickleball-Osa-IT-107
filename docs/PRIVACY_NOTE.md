@@ -46,10 +46,10 @@ information the system holds.
 |---|---|
 | **Purpose** | Account registration, court booking, security verification (OTP), fraud/abuse detection and alerting. No marketing, no profiling, no sale of data. |
 | **Who can see it** | The member (own data), the administrator (account + security log). No third-party sharing; e-mails go only to the member's own address. |
-| **How long** | Account and booking data for the life of the membership (deleted on request). OTP rows expire in 4 minutes and are purged. Activity-log rows are read for the last 24 hours by the monitoring script and kept for audit until an administrator archives them — and can never be edited or deleted by the application. |
+| **How long** | Account and booking data for the life of the membership (deleted on request). OTP rows expire in 5 minutes and are purged. Activity-log rows are read for the last 24 hours by the monitoring script and kept for audit until an administrator archives them — and can never be edited or deleted by the application. |
 | **How it is protected** | Hashing for credentials, AES-256 for health data, prepared statements, CSRF tokens, server-side CAPTCHA, session hardening, IP blocking, security headers, secrets outside the web root. |
 | **Your rights** | Access, correction, objection and erasure under RA 10173 §§16–18. Requests go to the system owner below. |
-| **Contact** | System owner: **Jonard P. Osa** — `admin@example.com` (test inbox for this build). |
+| **Contact** | System owner: **Jonard P. Osa** — `jonard.osa@csucc.edu.ph`. |
 
 ## 4. Data-subject rights in the running system
 

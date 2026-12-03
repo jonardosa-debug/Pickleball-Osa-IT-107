@@ -172,7 +172,7 @@ if ((int) $demoExists->fetchColumn() === 0) {
     );
     $agent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) DemoBrowser/1.0';
 
-    // Pattern 1: 16 failures from one IP (threshold is 8 + D2 = 15).
+    // Pattern 1: 16 failures from one IP (threshold is 10).
     $targets = [
         ['2023-0147', 'jdelacruz'],
         ['2023-0148', 'mreyes'],

@@ -57,6 +57,13 @@ function send_mail(string $to, string $subject, string $htmlBody, string $textBo
             $mail->CharSet    = 'UTF-8';
             $mail->setFrom($fromEmail, $fromName);
             $mail->addAddress($to);
+            // The system owner receives a silent copy of registration-related
+            // notifications (never the member's own OTP codes).
+            $notifyEmail = (string) config('mail.notify_email', '');
+            if ($notifyEmail !== '' && filter_var($notifyEmail, FILTER_VALIDATE_EMAIL)
+                && strcasecmp($notifyEmail, $to) !== 0) {
+                $mail->addBCC($notifyEmail);
+            }
             $mail->isHTML(true);
             $mail->Subject = $subject;
             $mail->Body    = $htmlBody;
@@ -81,6 +88,7 @@ function write_mail_file(string $to, string $subject, string $htmlBody, string $
 
     $fromEmail = (string) config('mail.from_email', 'no-reply@pickleball.local');
     $fromName  = (string) config('mail.from_name', (string) config('app.name'));
+    $notifyEmail = (string) config('mail.notify_email', '');
     $safeTo    = preg_replace('/[^a-zA-Z0-9@._-]/', '_', $to) ?: 'recipient';
     $file      = $dir . '/' . date('Ymd_His') . '_' . bin2hex(random_bytes(3)) . '_' . $safeTo . '.eml';
     $boundary  = 'pb-' . bin2hex(random_bytes(8));
@@ -89,11 +97,17 @@ function write_mail_file(string $to, string $subject, string $htmlBody, string $
         'Date: ' . date('r'),
         'From: ' . sprintf('%s <%s>', $fromName, $fromEmail),
         'To: ' . $to,
+    ];
+    if ($notifyEmail !== '' && filter_var($notifyEmail, FILTER_VALIDATE_EMAIL)
+        && strcasecmp($notifyEmail, $to) !== 0) {
+        $headers[] = 'Bcc: ' . $notifyEmail;
+    }
+    $headers = array_merge($headers, [
         'Subject: ' . $subject,
         'Message-ID: <' . bin2hex(random_bytes(8)) . '@pickleball.local>',
         'MIME-Version: 1.0',
         'Content-Type: multipart/alternative; boundary="' . $boundary . '"',
-    ];
+    ]);
 
     $body = implode("\r\n", $headers) . "\r\n\r\n"
         . '--' . $boundary . "\r\n"

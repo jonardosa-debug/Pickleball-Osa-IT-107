@@ -276,16 +276,16 @@ check('Non-admin gets 403 on API', $r['code'] === 403, "HTTP {$r['code']}");
 // Logout
 doLogout();
 // Login as admin
-db()->exec("UPDATE users SET failed_attempts = 0, lockout_tier = 0, locked_until = NULL WHERE username = 'admin'");
+db()->exec("UPDATE users SET failed_attempts = 0, lockout_tier = 0, locked_until = NULL WHERE username = 'jonardosa'");
 [$csrf, $captcha] = freshLoginCsrfAndCaptcha();
 $r = http('POST', '/login.php', [
     'csrf_token' => $csrf,
-    'username' => 'admin',
+    'username' => 'jonardosa',
     'password' => 'Admin#Pickleball2026',
     'captcha' => $captcha,
 ]);
 // Get OTP for admin
-$otpCode = getLatestOtp('admin@example.com');
+$otpCode = getLatestOtp('jonard.osa@csucc.edu.ph');
 if ($otpCode) {
     $r = http('GET', '/login_otp.php');
     $csrf = extractCsrf($r['body']);
@@ -528,20 +528,20 @@ check('Password history records exist', $histCount >= 1, "count={$histCount}");
 // ─── Test 18: Idle timeout config ───────────────────────────────────
 out("\n=== Test 18: Idle timeout configured ===");
 $s = seed_params();
-check('Idle timeout seeded (9 min)', $s['idle_minutes'] === 9, "idle={$s['idle_minutes']}");
+check('Idle timeout (10 min)', $s['idle_minutes'] === 10, "idle={$s['idle_minutes']}");
 // Check bootstrap enforces it
 $bootstrapCode = file_get_contents(__DIR__ . '/../src/bootstrap.php');
 check('enforce_idle_timeout called in bootstrap', strpos($bootstrapCode, 'enforce_idle_timeout') !== false);
 
-// ─── Test 19: OTP expiry seeded ─────────────────────────────────────
-out("\n=== Test 19: OTP expiry seeded ===");
-check('OTP expiry seeded (4 min)', $s['otp_expiry_minutes'] === 4, "expiry={$s['otp_expiry_minutes']}");
+// ─── Test 19: OTP expiry ────────────────────────────────────────────
+out("\n=== Test 19: OTP expiry ===");
+check('OTP expiry (5 min)', $s['otp_expiry_minutes'] === 5, "expiry={$s['otp_expiry_minutes']}");
 
-// ─── Test 20: Lockout tiers seeded ──────────────────────────────────
-out("\n=== Test 20: Lockout tiers seeded ===");
-check('Tier 1 = 19s', $s['lockout_tiers'][0] === 19, "tier1={$s['lockout_tiers'][0]}");
-check('Tier 2 = 38s', $s['lockout_tiers'][1] === 38, "tier2={$s['lockout_tiers'][1]}");
-check('Tier 3 = 76s', $s['lockout_tiers'][2] === 76, "tier3={$s['lockout_tiers'][2]}");
+// ─── Test 20: Lockout tiers ─────────────────────────────────────────
+out("\n=== Test 20: Lockout tiers ===");
+check('Tier 1 = 15s', $s['lockout_tiers'][0] === 15, "tier1={$s['lockout_tiers'][0]}");
+check('Tier 2 = 30s', $s['lockout_tiers'][1] === 30, "tier2={$s['lockout_tiers'][1]}");
+check('Tier 3 = 60s', $s['lockout_tiers'][2] === 60, "tier3={$s['lockout_tiers'][2]}");
 
 // ─── Summary ────────────────────────────────────────────────────────
 out("\n" . str_repeat('=', 60));

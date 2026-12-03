@@ -15,15 +15,41 @@
         if (!form) { return; }
 
         var s = window.PB_SEED || {};
-        var nameMax = parseInt(form.getAttribute('data-name-max') || '27', 10);
-        var usernameMin = parseInt(form.getAttribute('data-username-min') || '7', 10);
-        var usernameMax = parseInt(form.getAttribute('data-username-max') || '18', 10);
-        var passwordMin = parseInt(form.getAttribute('data-password-min') || '11', 10);
+        var nameMax = parseInt(form.getAttribute('data-name-max') || '50', 10);
+        var usernameMin = parseInt(form.getAttribute('data-username-min') || '6', 10);
+        var usernameMax = parseInt(form.getAttribute('data-username-max') || '20', 10);
+        var passwordMin = parseInt(form.getAttribute('data-password-min') || '8', 10);
+
+        /* Middle name character counter, so the maximum is always visible. */
+        var middleEl = document.getElementById('middle_name');
+        var middleCount = document.getElementById('middle_name-count');
+        if (middleEl && middleCount) {
+            var paintMiddleCount = function () {
+                var len = Array.from(middleEl.value).length;
+                middleCount.textContent = len + '/' + nameMax;
+                middleCount.className = 'char-count' +
+                    (len > nameMax ? ' over' : (len >= nameMax - 3 ? ' near' : ''));
+            };
+            middleEl.addEventListener('input', paintMiddleCount);
+            paintMiddleCount();
+        }
+
+        /* ID Number accepts digits only and formats itself as xxxx-xxxx. */
+        var idInput = document.getElementById('id_number');
+        if (idInput) {
+            idInput.addEventListener('input', function () {
+                var digits = idInput.value.replace(/\D/g, '').slice(0, 8);
+                idInput.value = digits.length > 4
+                    ? digits.slice(0, 4) + '-' + digits.slice(4)
+                    : digits;
+            });
+        }
 
         var fields = [
             'id_number', 'first_name', 'middle_name', 'family_name', 'extension', 'birthdate',
             'purok_street', 'barangay', 'municipality', 'province', 'country', 'zip_code',
             'email', 'username', 'password', 'password_confirm',
+            'auth_question_1', 'auth_question_2', 'auth_question_3',
             'auth_answer_1', 'auth_answer_2', 'auth_answer_3',
             'emergency_contact', 'skill_level', 'years_playing', 'preferred_court',
             'medical_notes', 'consent', 'captcha'
@@ -46,8 +72,11 @@
             }
         }
 
+        var summary = document.getElementById('client-error-summary');
+
         function clearAll() {
             fields.forEach(function (name) { setError(name, ''); });
+            if (summary) { summary.hidden = true; }
         }
 
         function value(name) {
@@ -119,11 +148,12 @@
             text.className = 'strength-label';
         }
 
-        function validateAll() {
+        function validateAll(scope) {
             clearAll();
             var firstInvalid = null;
             function fail(name, message) {
                 if (!message) { return; }
+                if (scope && scope.indexOf(name) === -1) { return; }
                 setError(name, message);
                 if (!firstInvalid) { firstInvalid = document.getElementById(name); }
             }
@@ -206,6 +236,21 @@
             else if (strength(password) === 'Weak') { fail('password', 'Password is too weak. Mix uppercase letters, lowercase letters, numbers and symbols.'); }
             if (password !== value('password_confirm')) { fail('password_confirm', 'Passwords do not match.'); }
 
+            var chosenQuestions = {};
+            [1, 2, 3].forEach(function (i) {
+                var name = 'auth_question_' + i;
+                var label = ['A', 'B', 'C'][i - 1];
+                var v = value(name).trim();
+                if (!v) {
+                    fail(name, 'Question ' + label + ' is required.');
+                } else if (chosenQuestions[v]) {
+                    fail(name, 'Question ' + label + ' must be different from question ' +
+                        ['A', 'B', 'C'][chosenQuestions[v] - 1] + '.');
+                } else {
+                    chosenQuestions[v] = i;
+                }
+            });
+
             [1, 2, 3].forEach(function (i) {
                 var name = 'auth_answer_' + i;
                 var v = value(name).trim();
@@ -237,6 +282,7 @@
             if (!value('captcha').trim()) { fail('captcha', 'Please solve the CAPTCHA.'); }
 
             if (firstInvalid) {
+                if (summary) { summary.hidden = false; }
                 firstInvalid.focus({ preventScroll: false });
                 firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 return false;
@@ -248,6 +294,12 @@
             if (!validateAll()) { event.preventDefault(); }
         });
 
+        /* The registration wizard validates one page at a time. */
+        window.PBRegister = {
+            validateFields: function (names) { return validateAll(names); },
+            validateAll: function () { return validateAll(); }
+        };
+
         /* Live validation after the first attempt. */
         fields.forEach(function (name) {
             var el = document.getElementById(name);
@@ -257,6 +309,37 @@
             });
         });
         form.addEventListener('submit', function () { form.setAttribute('data-submitted', '1'); });
+
+        /* Immediate feedback on the fields students test first. */
+        [
+            ['first_name', 'First Name', true],
+            ['middle_name', 'Middle Name', false],
+            ['family_name', 'Family Name', true]
+        ].forEach(function (spec) {
+            var el = document.getElementById(spec[0]);
+            if (!el) { return; }
+            function checkName() {
+                var v = el.value.trim();
+                if (v === '' && !spec[2]) { setError(spec[0], ''); return; }
+                setError(spec[0], validateName(spec[0], spec[1], spec[2]));
+            }
+            el.addEventListener('input', function () {
+                if (el.value.trim() !== '' || form.getAttribute('data-submitted') === '1') { checkName(); }
+            });
+            el.addEventListener('blur', checkName);
+        });
+
+        if (idInput) {
+            function checkId() {
+                var v = idInput.value.trim();
+                if (v === '') { setError('id_number', ''); return; }
+                setError('id_number', /^\d{4}-\d{4}$/.test(v) ? '' : 'ID Number must follow the format xxxx-xxxx.');
+            }
+            idInput.addEventListener('input', function () {
+                if (idInput.value.length === 9) { checkId(); }
+            });
+            idInput.addEventListener('blur', checkId);
+        }
 
         /* Password strength */
         var passwordEl = document.getElementById('password');
@@ -271,6 +354,34 @@
                 var age = ageFromBirthdate(birthEl.value);
                 ageEl.value = age === null || age < 0 ? '' : String(age);
             });
+        }
+
+        /* Security questions: a chosen question disappears from the other lists. */
+        var questionSelects = [1, 2, 3].map(function (i) {
+            return document.getElementById('auth_question_' + i);
+        }).filter(Boolean);
+        if (questionSelects.length) {
+            var syncQuestions = function () {
+                var chosen = {};
+                questionSelects.forEach(function (select) {
+                    if (select.value) { chosen[select.value] = true; }
+                });
+                questionSelects.forEach(function (select) {
+                    Array.prototype.forEach.call(select.options, function (option) {
+                        if (!option.value) { return; }
+                        var takenElsewhere = chosen[option.value] && option.value !== select.value;
+                        option.hidden = takenElsewhere;
+                        option.disabled = takenElsewhere;
+                    });
+                });
+            };
+            questionSelects.forEach(function (select) {
+                select.addEventListener('change', function () {
+                    syncQuestions();
+                    if (form.getAttribute('data-submitted') === '1') { validateAll(); }
+                });
+            });
+            syncQuestions();
         }
 
         /* Name extension Other toggle */

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff5a18"/>
+      <stop offset="0.55" stop-color="#e7490f"/>
+      <stop offset="1" stop-color="#8c2607"/>
+    </linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#191b1e"/>
+      <stop offset="1" stop-color="#08090b"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.7" cy="0.26" r="0.6">
+      <stop offset="0" stop-color="#fff3cf" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#fff3cf" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="22" stdDeviation="20" flood-color="#000" flood-opacity="0.45"/></filter>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.92" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="table" tableValues="0 0.08"/></feComponentTransfer>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="900" fill="url(#bg)"/>
+  <rect width="1200" height="900" fill="url(#glow)"/>
+
+  <!-- court floor -->
+  <path d="M0 900 L230 470 L930 470 L1200 900 Z" fill="url(#floor)"/>
+  <g fill="none" stroke="#ffffff" stroke-linecap="round" opacity="0.62">
+    <path d="M0 900 L230 470 L930 470 L1200 900" stroke-width="5"/>
+    <path d="M580 470 L580 900" stroke-width="5"/>
+    <path d="M150 690 L990 690" stroke-width="5"/>
+    <path d="M80 805 L1080 805" stroke-width="4"/>
+    <path d="M230 470 L930 470" stroke-width="4"/>
+  </g>
+
+  <!-- athlete silhouette -->
+  <g filter="url(#shadow)" fill="#090a0c">
+    <circle cx="730" cy="190" r="64"/>
+    <path d="M665 270 C735 240 815 255 862 320 L940 455 L884 506 L800 410 L782 610 L842 850 L752 878 L696 650 L628 840 L535 810 L620 565 L580 450 L630 325 Z"/>
+    <path d="M800 330 L975 220 L1018 275 L845 405 Z"/>
+    <path d="M895 212 L952 174 L984 210 L930 252 Z" fill="#ff5a18"/>
+    <path d="M978 168 C1075 164 1150 235 1150 325 C1150 418 1078 482 980 484 C888 486 818 418 818 325 C818 233 886 172 978 168 Z" fill="#0d0f12" stroke="#ffffff" stroke-width="8"/>
+  </g>
+  <circle cx="980" cy="326" r="26" fill="#d4df1d"/>
+  <circle cx="980" cy="326" r="10" fill="#818b0f"/>
+
+  <!-- accent strokes -->
+  <path d="M0 70 L360 70 L220 190 L0 190 Z" fill="#0b0c0e" opacity="0.35"/>
+  <path d="M1010 820 L1240 820 L1240 930 L920 930 Z" fill="#0b0c0e" opacity="0.45"/>
+  <rect width="1200" height="900" filter="url(#grain)" opacity="0.55"/>
+</svg>

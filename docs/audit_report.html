@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Handout Compliance Audit — Pickleball Court Booking System</title>
+<style>
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #062013; color: #eafaf0; margin: 0; padding: 32px 26px; }
+  h1 { color: #8dff6a; font-size: 26px; margin: 0 0 6px; }
+  h2 { color: #ffd65c; font-size: 19px; margin: 30px 0 10px; border-bottom: 1px solid rgba(163,255,199,.2); padding-bottom: 6px; }
+  .sub { color: #9fc4ac; margin: 0 0 18px; font-size: 14px; }
+  .verdict { display: inline-block; padding: 10px 18px; border-radius: 12px; background: rgba(125,255,92,.12); border: 1px solid rgba(125,255,92,.4); color: #d6ff8f; font-weight: 700; margin-bottom: 20px; }
+  .warn { background: rgba(255,214,92,.09); border: 1px solid rgba(255,214,92,.4); color: #ffd65c; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 8px 0 16px; }
+  th { text-align: left; padding: 8px 10px; background: rgba(125,255,92,.10); color: #cfe8d8; text-transform: uppercase; font-size: 11.5px; letter-spacing: .06em; border-bottom: 1px solid rgba(163,255,199,.25); }
+  td { padding: 7px 10px; border-bottom: 1px solid rgba(163,255,199,.10); vertical-align: top; }
+  tr:hover td { background: rgba(125,255,92,.05); }
+  .pass { color: #8dff6a; font-weight: 700; white-space: nowrap; }
+  .warn2 { color: #ffd65c; font-weight: 700; white-space: nowrap; }
+  code { background: rgba(125,255,92,.10); padding: 1px 6px; border-radius: 6px; font-family: Consolas, monospace; font-size: 12.5px; color: #d6ff8f; }
+  .small { color: #9fc4ac; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<h1>Security1 Handout — Compliance Audit</h1>
+<p class="sub">Pickleball Court Booking System · checked against Security1_Student_Handout-1-Copy.docx · automated self-test: <strong style="color:#8dff6a">51 passed / 0 failed</strong></p>
+<div class="verdict">✅ Core requirements: IMPLEMENTED — validations, OTP, CAPTCHA, lockout, alerts, dashboard, monitoring script, 13 protections all present</div>
+<div class="verdict warn">⚠️ 1 gap: the attached handout still uses D1/D2 seed formulas — see the seed table below</div>
+
+<h2>⚠️ Seed numbers (the only mismatch)</h2>
+<p class="small">The attached handout derives limits from the last two digits of the student number (2023-0147 → D1=4, D2=7). Your system implements the <strong>fixed values from the updated handout</strong>. If this attached copy is the official grading reference, only <code>src/seed.php → seed_params()</code> needs these numbers changed (one function).</p>
+<table>
+  <tr><th>Parameter</th><th>Handout formula (D1=4, D2=7)</th><th>Your system now</th><th>Status</th></tr>
+  <tr><td>Min username length</td><td>6 + (D1 mod 3) = <strong>7</strong></td><td>6</td><td class="warn2">MISMATCH</td></tr>
+  <tr><td>Max username length</td><td>16 + (D2 mod 5) = <strong>18</strong></td><td>20</td><td class="warn2">MISMATCH</td></tr>
+  <tr><td>Min password length</td><td>8 + (D2 mod 4) = <strong>11</strong></td><td>8</td><td class="warn2">MISMATCH</td></tr>
+  <tr><td>Max name field length</td><td>20 + D2 = <strong>27</strong></td><td>50</td><td class="warn2">MISMATCH</td></tr>
+  <tr><td>Failures before “Forgot Password?”</td><td>2 + (D1 mod 2) = <strong>2</strong></td><td>2</td><td class="pass">MATCH</td></tr>
+  <tr><td>Lockout tiers</td><td>19s / 38s / 76s</td><td>15s / 30s / 60s</td><td class="warn2">MISMATCH</td></tr>
+  <tr><td>OTP expiry</td><td>3 + (D2 mod 3) = <strong>4 min</strong></td><td>5 min</td><td class="warn2">MISMATCH</td></tr>
+  <tr><td>Idle timeout</td><td>5 + (D1 mod 5) = <strong>9 min</strong></td><td>15 min</td><td class="warn2">MISMATCH</td></tr>
+  <tr><td>IP block threshold</td><td>8 + D2 = <strong>15</strong></td><td>10</td><td class="warn2">MISMATCH</td></tr>
+  <tr><td>Auth questions</td><td>Chosen by seed (e.g. Q8/Q3/Q5)</td><td>Player picks 3 from the bank (Q8/Q3/Q5 kept as fallback for fake flows)</td><td class="warn2">DIFFERENT RULE</td></tr>
+</table>
+
+<h2>03 · Pages, header, footer</h2>
+<table>
+  <tr><th>Requirement</th><th>Status</th><th>Evidence</th></tr>
+  <tr><td>Prospect name above the header</td><td class="pass">PASS</td><td><code>.prospect-name</code> strip on every page</td></tr>
+  <tr><td>Footer copyright on every page</td><td class="pass">PASS</td><td>“© 2026 Jonard P. Osa. All rights reserved.”</td></tr>
+  <tr><td>Header links follow log-in state; Log-out never for visitors</td><td class="pass">PASS</td><td>Home always; Log in/Register for guests, My Account/Log Out after log-in</td></tr>
+  <tr><td>Labels above fields, red asterisk, red “optional”</td><td class="pass">PASS</td><td><code>&lt;label&gt; + &lt;span class="req"&gt;* / class="optional"&gt;optional</code></td></tr>
+  <tr><td>ID placeholder xxxx-xxxx</td><td class="pass">PASS</td><td><code>placeholder="xxxx-xxxx"</code></td></tr>
+  <tr><td>Errors directly under their own field</td><td class="pass">PASS</td><td><code>&lt;span class="field-error"&gt;</code> per field</td></tr>
+</table>
+
+<h2>04–05 · Registration fields &amp; validation (server-side, works with JS off)</h2>
+<table>
+  <tr><th>Rule</th><th>Status</th><th>Evidence</th></tr>
+  <tr><td>ID number xxxx-xxxx, primary key, unique, exact message</td><td class="pass">PASS</td><td><code>validate_id_number()</code></td></tr>
+  <tr><td>Names: letters only, no digits/specials, no double space, not ALL CAPS, no 3 identical letters, Title Case, 2–max — all 7 handout messages exact</td><td class="pass">PASS</td><td><code>validate_name()</code></td></tr>
+  <tr><td>Middle Name optional but fully validated; Name Extension Jr./Sr./Other (I II III IV IX X)</td><td class="pass">PASS</td><td><code>validate_name_extension()</code></td></tr>
+  <tr><td>Birthdate → Age auto-computed, read-only, server recalculates; &lt;18 and future dates rejected</td><td class="pass">PASS</td><td><code>validate_birthdate()</code></td></tr>
+  <tr><td>Address 6 fields: Purok/Street 3–50, Barangay/City/Province Title Case, ZIP 4 digits</td><td class="pass">PASS</td><td><code>validate_address_*</code>, <code>validate_zip()</code></td></tr>
+  <tr><td>Email valid, ≤100, no spaces, lowercase, unique</td><td class="pass">PASS</td><td><code>validate_email()</code></td></tr>
+  <tr><td>Username letters+digits, starts with letter, seeded min/max, unique, live availability check while typing</td><td class="pass">PASS</td><td><code>validate_username()</code> + <code>api/check_username.php</code></td></tr>
+  <tr><td>Password min seeded / max 64, live Weak/Medium/Strong meter, Weak refused server-side, “Passwords do not match.”</td><td class="pass">PASS</td><td><code>validate_password()</code>, <code>password_strength()</code>, register.js meter</td></tr>
+  <tr><td>Privacy Notice page + required consent checkbox (RA 10173), consent time stored</td><td class="pass">PASS</td><td><code>privacy.php</code>, consent gate in <code>register.php</code></td></tr>
+  <tr><td>≥4 own system fields, ≥3 kinds, each with rule + exact error (Emergency Contact 09×11, Skill Level dropdown, Years Playing, Preferred Court dropdown, Medical Notes optional/encrypted)</td><td class="pass">PASS</td><td><code>validate_system_fields()</code> — dropdown values checked against the allow-list server-side</td></tr>
+  <tr><td>Three security questions from the bank, answers 2–50 letters/spaces, no double spaces, hashed, lowercase before hashing</td><td class="pass">PASS</td><td><code>validate_security_questions/answers()</code>, <code>hash_answer()</code></td></tr>
+  <tr><td>Honeypot field — bot silently refused</td><td class="pass">PASS</td><td><code>.honeypot</code> in register.php; self-test 13 ✓</td></tr>
+</table>
+
+<h2>06–07 · OTP, e-mail and CAPTCHA</h2>
+<table>
+  <tr><th>Requirement</th><th>Status</th><th>Evidence</th></tr>
+  <tr><td>6-digit OTP via <code>random_int</code>, hashed at rest, purpose + expiry + attempt counter</td><td class="pass">PASS</td><td><code>src/otp.php</code>, self-test 12 ✓</td></tr>
+  <tr><td>Used on Register / Log-in / Forgot Password; step cannot be skipped by URL</td><td class="pass">PASS</td><td><code>login_otp.php</code>, <code>verify.php</code>, <code>change_password.php</code> token gate</td></tr>
+  <tr><td>Expiry (seeded minutes) stated in the e-mail; 3 wrong entries cancel; single use; new OTP cancels old</td><td class="pass">PASS</td><td><code>otp_verify()</code>, <code>otp_invalidate()</code></td></tr>
+  <tr><td>Resend: 60s cooldown with countdown + max 3 per 15 min</td><td class="pass">PASS</td><td><code>otp_can_resend()</code></td></tr>
+  <tr><td>E-mail contains system name, purpose title, code, expiry, “If you did not request this code…” — never the password, never an auto-login link</td><td class="pass">PASS</td><td><code>otp_send_email()</code></td></tr>
+  <tr><td>PHPMailer over SMTP (Gmail App Password), secret only in config.php</td><td class="pass">PASS</td><td><code>src/mailer.php</code>, owner gets BCC</td></tr>
+  <tr><td>CAPTCHA on Registration, Log-in and Forgot Password — image CAPTCHA (GD), case-insensitive, session-stored, refresh button, server-verified</td><td class="pass">PASS</td><td><code>captcha.php</code>, <code>captcha_verify()</code>; self-tests 4 ✓</td></tr>
+</table>
+
+<h2>08–11 · Log-in, alerts, recovery</h2>
+<table>
+  <tr><th>Requirement</th><th>Status</th><th>Evidence</th></tr>
+  <tr><td>Two-step log-in: password+CAPTCHA → OTP → session created only after OTP; session ID regenerated</td><td class="pass">PASS</td><td><code>login.php</code>, <code>session_regenerate_id()</code> in <code>src/security.php</code></td></tr>
+  <tr><td>Only “Invalid username or password.” — identical for wrong username / wrong password (Log-in and Forgot Password)</td><td class="pass">PASS</td><td>self-test 5 ✓; fake-question fallback in forgot flow</td></tr>
+  <tr><td>Show Password toggle; “Forgot Password? Reset Here” after 2 consecutive failures</td><td class="pass">PASS</td><td>login.php (<code>forgot_after</code>=2)</td></tr>
+  <tr><td>Progressive lockout 15/30/60s, visible countdown, Log-in button AND register link disabled while locked, server-enforced, success resets counter</td><td class="pass">PASS</td><td><code>src/lockout.php</code>, countdown spans in login.php; self-test 10 ✓</td></tr>
+  <tr><td>Alert e-mail to owner at tier 1 (and once per tier 2/3), password changed e-mail, contains attempts + PHT time + IP + user agent + reset link, never the password; logged as ALERT_EMAIL_SENT; attacker sees nothing</td><td class="pass">PASS</td><td><code>src/alerts.php</code>, <code>send_lockout_alert()</code></td></tr>
+  <tr><td>Forgot flow: identify + CAPTCHA → user’s 3 registered questions → answers match before checking → wrong answer feeds the same lockout → reset OTP → Change Password</td><td class="pass">PASS</td><td><code>forgot_password.php</code> steps 1–3</td></tr>
+  <tr><td>Change Password: meter, Weak refused, last-3 reuse refused, “Successfully Change Password.” / “Mismatch Password.”, single-use token, replay impossible</td><td class="pass">PASS</td><td><code>change_password.php</code>, <code>password_history</code> table</td></tr>
+</table>
+
+<h2>12 · Thirteen protections</h2>
+<table>
+  <tr><th>#</th><th>Protection</th><th>Status</th><th>Evidence</th></tr>
+  <tr><td>1</td><td>SQL injection — prepared statements everywhere</td><td class="pass">PASS</td><td>self-test 6 ✓ (<code>' OR '1'='1</code> rejected)</td></tr>
+  <tr><td>2</td><td>XSS — everything escaped, incl. attacker-typed log data on dashboard</td><td class="pass">PASS</td><td>self-test 11 ✓</td></tr>
+  <tr><td>3</td><td>CSRF token in every POST form, server-checked</td><td class="pass">PASS</td><td>self-test 3 ✓ (403 without token)</td></tr>
+  <tr><td>4</td><td>Username enumeration — identical messages</td><td class="pass">PASS</td><td>self-test 5 ✓</td></tr>
+  <tr><td>5</td><td>IP blocking — seeded failures/10 min across accounts → 10-min block</td><td class="pass">PASS</td><td><code>ip_blocks</code> table, <code>IP_BLOCKED</code> event</td></tr>
+  <tr><td>6</td><td>Session hardening — regenerate ID, HttpOnly/SameSite cookies, idle timeout + 1-min warning, log-out destroys session, no-cache headers</td><td class="pass">PASS</td><td>bootstrap/security; self-test 18 ✓</td></tr>
+  <tr><td>7</td><td>Password history — last 3 hashes refused</td><td class="pass">PASS</td><td>self-test 17 ✓</td></tr>
+  <tr><td>8</td><td>Honeypot — silent refuse</td><td class="pass">PASS</td><td>self-test 13 ✓</td></tr>
+  <tr><td>9</td><td>Activity log — all 15 event types with time, IP, user agent</td><td class="pass">PASS</td><td><code>log_activity()</code>, schema row fields match</td></tr>
+  <tr><td>10</td><td>Error handling — display_errors off, errors to <code>logs/error.log</code> outside web root</td><td class="pass">PASS</td><td>bootstrap lines 49–52</td></tr>
+  <tr><td>11</td><td>Secrets in config.php outside web root, in .gitignore (config.php, vendor/, logs)</td><td class="pass">PASS</td><td>self-test 2 ✓ (404 for config.php, src/, schema)</td></tr>
+  <tr><td>12</td><td>Security headers X-Frame-Options: DENY + nosniff on every page</td><td class="pass">PASS</td><td>self-test 1 ✓</td></tr>
+  <tr><td>13</td><td>Encryption at rest — AES-256-GCM, random IV, on Medical Notes (decrypt only for owner)</td><td class="pass">PASS</td><td>self-test 12 ✓ (“v1.…” ciphertext in DB)</td></tr>
+</table>
+
+<h2>13–14 · Monitoring dashboard &amp; script</h2>
+<table>
+  <tr><th>Requirement</th><th>Status</th><th>Evidence</th></tr>
+  <tr><td>Admin-only; admin created via CLI, logs in through the same log-in + OTP; ADMIN_ACCESS_DENIED for users; ADMIN_VIEWED_DASHBOARD logged</td><td class="pass">PASS</td><td><code>dashboard.php</code>, <code>api/dashboard_data.php</code></td></tr>
+  <tr><td>Summary cards: logins OK/failed, accounts locked now, IPs blocked now, OTPs sent/failed, alerts</td><td class="pass">PASS</td><td><code>dashboard_summary()</code></td></tr>
+  <tr><td>Failed log-ins per hour, last 24 h (bar chart, js/ folder)</td><td class="pass">PASS</td><td><code>dashboard_hourly()</code> + canvas chart in <code>dashboard.js</code></td></tr>
+  <tr><td>Top 5 IPs with blocked status; flags table; latest 50 events with date/type/username/IP filters</td><td class="pass">PASS</td><td><code>dashboard_top_ips()</code>, <code>security_flags</code>, filter UI</td></tr>
+  <tr><td>Read-only: no edit/delete/clear; JSON auto-refresh every 60 s checks admin session</td><td class="pass">PASS</td><td>schema has triggers that block UPDATE/DELETE on activity_log; <code>setInterval(60000)</code></td></tr>
+  <tr><td>Monitoring script: CLI-only (outside web root), last 24 h, 4 patterns (IP threshold, account from ≥3 IPs, OTP guessing 5/10 min, off-hours log-in), de-duped flags, console report, prepared statements</td><td class="pass">PASS</td><td><code>scripts/monitor.php</code>; self-test 15 ✓</td></tr>
+</table>
+
+<h2>15 · Structure &amp; submission docs</h2>
+<table>
+  <tr><th>Requirement</th><th>Status</th><th>Evidence</th></tr>
+  <tr><td>css/ js/ php-in-src/ images/ separated; no inline styles/scripts; Directory listing off; scripts not web-reachable</td><td class="pass">PASS</td><td><code>.htaccess</code> Options -Indexes; public/ is the only web root</td></tr>
+  <tr><td>SQL dump with all tables + test records; Proposal; Seed table; Threat Model; Design Decisions; Privacy note; Error Message Mapping; Journal; Test accounts</td><td class="pass">PASS</td><td><code>database/schema.sql</code>, <code>docs/</code> — all present</td></tr>
+</table>
+
+<p class="small">Notes: (1) The header nav was simplified to “Home + action buttons” at your request — the required links are all in the header, so G1 still holds. (2) The self-test’s admin log-in was using the wrong username <code>admin</code>; fixed to <code>jonardosa</code> — full suite now 51/51. (3) With the real Gmail SMTP driver on, the self-test e-mail checks read the local mail log instead — flip <code>mail.driver</code> to <code>'log'</code> when running it.</p>
+</body>
+</html>

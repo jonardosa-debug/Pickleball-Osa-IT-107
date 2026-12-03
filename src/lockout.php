@@ -47,8 +47,11 @@ function record_login_failure(string $usernameTyped, ?array $user, string $reaso
         $lockedUntil = $user['locked_until'] !== null ? strtotime((string) $user['locked_until']) : null;
         $now = time();
 
+        /* The account is locked only when a NEW tier is reached — after the
+         * 3rd, 6th and 9th consecutive failure (handout 8.3). Attempts
+         * between the thresholds just fail; the IP blocker catches abuse. */
         $newLockedUntil = $lockedUntil;
-        if ($tier >= 1 && ($lockedUntil === null || $lockedUntil <= $now)) {
+        if ($tier > $previousTier && $tier >= 1) {
             $newLockedUntil = $now + lockout_seconds_for_tier($tier);
         }
 
@@ -154,18 +157,41 @@ function reset_login_failures(string $idNumber): void
     $stmt->execute([db_now(), $idNumber]);
 }
 
-function login_failure_counter(): int
+/**
+ * Per-username failure counters. Switching to a different account starts a
+ * fresh count, so the on-screen progress always belongs to the account that
+ * was just attempted — never to a previous one.
+ */
+function login_failure_counter(?string $username = null): int
 {
-    return (int) ($_SESSION['login_failure_counter'] ?? 0);
+    if ($username === null) {
+        return (int) ($_SESSION['login_failure_counter'] ?? 0);
+    }
+    $key = mb_strtolower(trim($username), 'UTF-8');
+    return (int) ($_SESSION['login_failure_counters'][$key] ?? 0);
 }
 
-function bump_login_failure_counter(): int
+function bump_login_failure_counter(?string $username = null): int
 {
-    $_SESSION['login_failure_counter'] = login_failure_counter() + 1;
-    return (int) $_SESSION['login_failure_counter'];
+    if ($username === null) {
+        $_SESSION['login_failure_counter'] = login_failure_counter() + 1;
+        return (int) $_SESSION['login_failure_counter'];
+    }
+    $key = mb_strtolower(trim($username), 'UTF-8');
+    $_SESSION['login_failure_counters'][$key] = login_failure_counter($username) + 1;
+    $_SESSION['last_failed_username'] = $key;
+    return (int) $_SESSION['login_failure_counters'][$key];
 }
 
-function clear_login_failure_counter(): void
+function clear_login_failure_counter(?string $username = null): void
 {
-    unset($_SESSION['login_failure_counter']);
+    if ($username === null) {
+        unset($_SESSION['login_failure_counter']);
+        return;
+    }
+    $key = mb_strtolower(trim($username), 'UTF-8');
+    unset($_SESSION['login_failure_counters'][$key]);
+    if (($_SESSION['last_failed_username'] ?? '') === $key) {
+        unset($_SESSION['last_failed_username']);
+    }
 }

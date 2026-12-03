@@ -11,14 +11,14 @@ Implemented in `src/security.php → password_strength()`.
 
 | Label | Rule |
 |---|---|
-| **Weak** | Fewer than **11 characters** (seeded minimum), **or** only one character class, **or** the password is in the built-in common-password list (`123456`, `password`, `pickleball`, `letmein`, …). **Weak cannot be submitted** — the server rejects it, not just the meter. |
-| **Medium** | At least 11 characters, **2 or 3** character classes (lower-case, upper-case, digit, symbol), not a common password. |
-| **Strong** | At least **15 characters** (minimum + 4) **and all four** character classes, not a common password. |
+| **Weak** | Fewer than **8 characters** (fixed minimum), **or** only one character class, **or** the password is in the built-in common-password list (`123456`, `password`, `pickleball`, `letmein`, …). **Weak cannot be submitted** — the server rejects it, not just the meter. |
+| **Medium** | At least 8 characters, **2 or 3** character classes (lower-case, upper-case, digit, symbol), not a common password. |
+| **Strong** | At least **12 characters** (minimum + 4) **and all four** character classes, not a common password. |
 
-**Reasoning.** Length beats composition: an 11-character random password with four classes is roughly 70
-bits, while a 6-character “P1ck!” is not. Requiring all four classes *and* +4 characters for *Strong* keeps
-the top rating meaningful instead of handing it to `Pickball1!`. The seeded minimum of 11 already forces
-roughly 70 bits for a purely random secret, so Medium is acceptable and Weak is blocked outright. The meter
+**Reasoning.** Length beats composition: a 12-character random password with four classes has more entropy
+than a 6-character “P1ck!”, which is trivially guessable. Requiring all four classes *and* +4 characters for
+*Strong* keeps the top rating meaningful instead of handing it to `Pickball1!`. The fixed minimum of 8 is
+what the handout requires, so any password below it is blocked outright. The meter
 is JavaScript only for feedback; `validate_password()` re-runs the identical function on the server, so
 turning JavaScript off changes nothing (S3).
 
@@ -69,7 +69,7 @@ the old content. Two extra mechanisms close the practical holes:
   (`src/bootstrap.php`), so modern browsers refuse to restore the page from the back/forward cache. A cached
   copy is a copy of *HTML the server already decided to send at the time*; without a session it cannot be
   refreshed, and it contains no data the server would re-disclose.
-* The session itself carries a seeded 9-minute idle deadline (`idle_deadline()`), refreshed on activity and
+* The session itself carries a fixed 10-minute idle deadline (`idle_deadline()`), refreshed on activity and
   checked in the bootstrap, with a one-minute warning before it expires.
 
 So: the back button is a UI concern; the session check and `no-store` are the real protection.

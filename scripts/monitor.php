@@ -26,7 +26,7 @@ $scanned = (int) $scannedStmt->fetchColumn();
 
 $findings = [];
 
-/* 1. One IP with failures at or above the seeded IP block threshold. */
+/* 1. One IP with failures at or above the fixed IP block threshold. */
 $stmt = $pdo->prepare(
     'SELECT ip_address, COUNT(*) AS failures, COUNT(DISTINCT username_typed) AS usernames
      FROM activity_log

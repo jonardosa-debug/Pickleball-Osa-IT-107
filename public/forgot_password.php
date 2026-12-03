@@ -28,6 +28,24 @@ if ($reset && !empty($reset['verified'])) {
     redirect('change_password.php?token=' . rawurlencode((string) $reset['token']));
 }
 
+// Rebuild the question list from the database on every request, so a recovery
+// session created before a registration change can never hide real questions.
+if ($reset && (int) ($reset['step'] ?? 0) === 2 && !empty($reset['id_number'])) {
+    $freshQuestions = [];
+    $qStmt = db()->prepare('SELECT question_code FROM auth_answers WHERE id_number = ? ORDER BY id');
+    $qStmt->execute([(string) $reset['id_number']]);
+    foreach ($qStmt->fetchAll() as $row) {
+        $q = question_by_code((string) $row['question_code']);
+        if ($q !== null) {
+            $freshQuestions[$q['code']] = $q['text'];
+        }
+    }
+    if ($freshQuestions) {
+        $reset['questions'] = $freshQuestions;
+        $_SESSION['reset']['questions'] = $freshQuestions;
+    }
+}
+
 $ipRemaining = ip_block_remaining(client_ip());
 
 if (is_post()) {
@@ -52,15 +70,13 @@ if (is_post()) {
 
                 $questions = [];
                 if ($user) {
-                    $qStmt = db()->prepare('SELECT question_code, question_text FROM auth_answers WHERE id_number = ?');
+                    $qStmt = db()->prepare('SELECT question_code FROM auth_answers WHERE id_number = ? ORDER BY id');
                     $qStmt->execute([(string) $user['id_number']]);
-                    $byCode = [];
                     foreach ($qStmt->fetchAll() as $row) {
-                        $byCode[$row['question_code']] = $row['question_text'];
-                    }
-                    foreach ($s['questions'] as $q) {
-                        if (isset($byCode[$q['code']])) {
-                            $questions[$q['code']] = $byCode[$q['code']];
+                        // Show exactly the questions this account chose at registration.
+                        $q = question_by_code((string) $row['question_code']);
+                        if ($q !== null) {
+                            $questions[$q['code']] = $q['text'];
                         }
                     }
                 }
@@ -209,7 +225,8 @@ page_header('Forgot Password', 'forgot', 'auth-page');
                 <div class="field">
                     <label for="username">Username<span class="req">*</span></label>
                     <input type="text" id="username" name="username" maxlength="<?= (int) $s['username_max'] ?>"
-                           autocomplete="username" required>
+                           placeholder="Enter your username" autocomplete="off" spellcheck="false"
+                           autocapitalize="off" autocorrect="off" required>
                 </div>
                 <div class="field mt-10">
                     <label for="captcha">CAPTCHA<span class="req">*</span></label>
@@ -244,11 +261,12 @@ page_header('Forgot Password', 'forgot', 'auth-page');
                 </div>
                 <div class="field mt-10">
                     <label for="answer">Your Answer<span class="req">*</span></label>
-                    <input type="text" id="answer" name="answer" maxlength="50" required>
+                    <input type="text" id="answer" name="answer" maxlength="50" placeholder="Your answer" required>
                 </div>
                 <div class="field mt-10">
                     <label for="answer_confirm">Re-enter Answer<span class="req">*</span></label>
-                    <input type="text" id="answer_confirm" name="answer_confirm" maxlength="50" required>
+                    <input type="text" id="answer_confirm" name="answer_confirm" maxlength="50"
+                           placeholder="Re-enter your answer" required>
                     <span class="field-hint">The two answers must match before the server checks the hash.</span>
                 </div>
                 <div class="actions">

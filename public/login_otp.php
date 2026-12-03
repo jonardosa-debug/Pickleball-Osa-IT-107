@@ -52,7 +52,7 @@ if (is_post()) {
             }
             session_login_user($user);
             reset_login_failures((string) $user['id_number']);
-            clear_login_failure_counter();
+            clear_login_failure_counter((string) $user['username']);
             unset($_SESSION['lockout_notice']);
             log_activity('LOGIN_SUCCESS', (string) $user['username'], 'Password and log-in OTP accepted.', (string) $user['id_number']);
             flash('success', 'Welcome back, ' . $user['first_name'] . '.');

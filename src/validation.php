@@ -219,6 +219,31 @@ function validate_password(string $password, string $confirm): array
     return ['error' => '', 'strength' => $strength];
 }
 
+function validate_security_questions(array $codes): array
+{
+    $errors = [];
+    $labels = ['A', 'B', 'C'];
+    $seen = [];
+    foreach ([1, 2, 3] as $i) {
+        $code = strtoupper(trim((string) ($codes[$i] ?? '')));
+        $label = 'Question ' . $labels[$i - 1];
+        if ($code === '') {
+            $errors[$i] = $label . ' is required.';
+            continue;
+        }
+        if (question_by_code($code) === null) {
+            $errors[$i] = $label . ' must be one of the listed security questions.';
+            continue;
+        }
+        if (isset($seen[$code])) {
+            $errors[$i] = $label . ' must be different from question ' . $labels[$seen[$code] - 1] . '.';
+            continue;
+        }
+        $seen[$code] = $i;
+    }
+    return $errors;
+}
+
 function validate_security_answers(array $answers): array
 {
     $errors = [];
@@ -359,6 +384,15 @@ function validate_registration(array $in): array
     $pw = validate_password($password, $confirm);
     $errors['password'] = $pw['error'];
 
+    $questions = [
+        1 => (string) ($in['auth_question_1'] ?? ''),
+        2 => (string) ($in['auth_question_2'] ?? ''),
+        3 => (string) ($in['auth_question_3'] ?? ''),
+    ];
+    foreach (validate_security_questions($questions) as $i => $message) {
+        $errors['auth_question_' . $i] = $message;
+    }
+
     $answers = [
         1 => (string) ($in['auth_answer_1'] ?? ''),
         2 => (string) ($in['auth_answer_2'] ?? ''),
@@ -381,6 +415,7 @@ function validate_registration(array $in): array
         'age'      => $age,
         'extension'=> $ext['value'],
         'strength' => $pw['strength'],
+        'questions'=> array_map(static fn ($code) => strtoupper(trim($code)), $questions),
         'values'   => [
             'id_number'        => $id,
             'first_name'       => $first,

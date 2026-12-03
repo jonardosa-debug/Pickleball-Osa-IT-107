@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="lineGreen" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1f7a4b" stop-opacity="0.05"/>
+      <stop offset="0.22" stop-color="#4dffa3" stop-opacity="0.55"/>
+      <stop offset="0.5" stop-color="#8dffb8" stop-opacity="0.38"/>
+      <stop offset="0.78" stop-color="#4dffa3" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#1f7a4b" stop-opacity="0.05"/>
+    </linearGradient>
+    <linearGradient id="lineGold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f5e04a" stop-opacity="0.04"/>
+      <stop offset="0.3" stop-color="#f5e04a" stop-opacity="0.5"/>
+      <stop offset="0.7" stop-color="#d8ff7a" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#f5e04a" stop-opacity="0.04"/>
+    </linearGradient>
+    <radialGradient id="netGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#9dffcf" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#9dffcf" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <ellipse cx="800" cy="480" rx="760" ry="130" fill="url(#netGlow)"/>
+
+  <!-- Soft outer bloom (wide, low-opacity strokes instead of an expensive SVG blur). -->
+  <g fill="none" stroke="url(#lineGreen)" stroke-linecap="round" stroke-linejoin="round" opacity="0.16">
+    <path d="M120 900 L560 330 L1040 330 L1480 900" stroke-width="16"/>
+    <path d="M240 900 L640 330 L960 330 L1360 900" stroke-width="12"/>
+    <path d="M640 330 L640 900" stroke-width="10"/>
+    <path d="M960 330 L960 900" stroke-width="10"/>
+    <path d="M560 330 L1040 330" stroke-width="12"/>
+    <path d="M120 900 L1480 900" stroke-width="16"/>
+    <path d="M300 780 L1300 780" stroke-width="10"/>
+    <path d="M180 620 L1420 620" stroke-width="10"/>
+    <path d="M800 330 L800 900" stroke-width="10"/>
+  </g>
+
+  <!-- Crisp neon court lines. -->
+  <g fill="none" stroke="url(#lineGreen)" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Outer doubles boundary, in perspective -->
+    <path d="M120 900 L560 330 L1040 330 L1480 900" stroke-width="4"/>
+    <!-- Singles sidelines -->
+    <path d="M240 900 L640 330 L960 330 L1360 900" stroke-width="3"/>
+    <path d="M640 330 L640 900" stroke-width="2.5"/>
+    <path d="M960 330 L960 900" stroke-width="2.5"/>
+    <!-- Baselines -->
+    <path d="M560 330 L1040 330" stroke-width="3"/>
+    <path d="M120 900 L1480 900" stroke-width="4"/>
+    <!-- Service lines -->
+    <path d="M300 780 L1300 780" stroke-width="2.5"/>
+    <path d="M180 620 L1420 620" stroke-width="2.5"/>
+    <!-- Centre service line -->
+    <path d="M800 330 L800 900" stroke-width="2.5"/>
+  </g>
+
+  <g fill="none" stroke="url(#lineGold)" stroke-linecap="round" opacity="0.9">
+    <!-- Net line and posts -->
+    <path d="M150 500 L1450 500" stroke-width="5"/>
+    <path d="M150 500 L150 470" stroke-width="3"/>
+    <path d="M1450 500 L1450 470" stroke-width="3"/>
+    <!-- Faint kitchen (non-volley zone) accents -->
+    <path d="M300 780 L1420 620" stroke-width="1.2" opacity="0.55"/>
+    <path d="M1300 780 L180 620" stroke-width="1.2" opacity="0.55"/>
+  </g>
+</svg>

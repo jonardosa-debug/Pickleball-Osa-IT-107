@@ -46,8 +46,13 @@ C:\xampp\php\php.exe scripts\smoke_test.php
 C:\xampp\php\php.exe -S 127.0.0.1:8080 -t public router.php
 ```
 
-Open <http://127.0.0.1:8080>. With Apache instead of the built-in server, point the document root at
-`public/` — the `.htaccess` files there do the same job as `router.php`.
+Open <http://127.0.0.1:8080>. With Apache (the default XAMPP setup) simply open
+<http://localhost/pickleball-system/> — the root `.htaccess` serves `public/index.php` and denies
+`config.php`, `src/`, `scripts/` and the other server-side files. The equivalent direct URL is
+<http://localhost/pickleball-system/public/index.php>.
+
+> The two test harnesses (`selftest.php`, `smoke_test.php`) expect the built-in server on
+> `http://127.0.0.1:8080`; start it with the command above before running them.
 
 > **Note for the built-in server:** the `-t public` flag is required. Without it every `.php` page 404s,
 > because `router.php` only exposes the `public/` folder.
@@ -56,7 +61,7 @@ Open <http://127.0.0.1:8080>. With Apache instead of the built-in server, point 
 
 ```
 pickleball-system/
-├── config.php            ← real secrets (DB, seed, encryption key, SMTP) — git-ignored
+├── config.php            ← real secrets (DB, encryption key, SMTP) — git-ignored
 ├── config.sample.php     ← same file with fake values — committed
 ├── router.php            ← built-in-server router: only public/ is reachable
 ├── database/
@@ -97,7 +102,7 @@ OTP e-mails are written to `logs/mail/*.eml` while `mail.driver = 'log'`; switch
 | Deliverable | File |
 |---|---|
 | System Proposal (Appendix A) | `docs/SYSTEM_PROPOSAL.md` |
-| Seed table (section 2.2, first page) | `docs/SEED_TABLE.md` |
+| Security settings (fixed handout values) | `docs/SECURITY_SETTINGS.md` |
 | Threat Model (Appendix B) | `docs/THREAT_MODEL.md` |
 | Design Decisions (every “Your call”) | `docs/DESIGN_DECISIONS.md` |
 | Privacy note (RA 10173) | `docs/PRIVACY_NOTE.md` |
@@ -110,7 +115,7 @@ OTP e-mails are written to `logs/mail/*.eml` while `mail.driver = 'log'`; switch
 
 | Role | Username | Password | Inbox |
 |---|---|---|---|
-| Admin | `admin` | `Admin#Pickleball2026` | `admin@example.com` |
+| Admin | `jonardosa` | `Admin#Pickleball2026` | `jonard.osa@csucc.edu.ph` |
 | User | `jdelacruz` | `Player#Pickleball1` | `jdelacruz@example.com` |
 | User | `mreyes` | `Player#Pickleball2` | `mreyes@example.com` |
 

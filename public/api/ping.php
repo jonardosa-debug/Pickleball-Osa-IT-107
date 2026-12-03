@@ -6,6 +6,9 @@ if (!is_logged_in()) {
     json_response(['error' => 'Not logged in'], 401);
 }
 
+/* "Stay logged in" explicitly renews the session. */
+$_SESSION['last_activity'] = time();
+
 json_response([
     'ok'           => true,
     'idle_minutes' => seed_params()['idle_minutes'],

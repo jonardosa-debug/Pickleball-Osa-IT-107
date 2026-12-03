@@ -349,20 +349,33 @@ function enforce_idle_timeout(): void
     if (empty($_SESSION['user_id']) || empty($_SESSION['last_activity'])) {
         return;
     }
-    $idleSeconds = seed_params()['idle_minutes'] * 60;
-    if (time() - (int) $_SESSION['last_activity'] > $idleSeconds) {
+    // Total session budget = quiet period before the warning + the warning
+    // countdown itself. Demo override: 10s + 10s countdown (the countdown
+    // runs even while the user is touching the dashboard). Standard:
+    // 10 minutes of inactivity, warned one minute before.
+    $override = seed_params()['idle_seconds'] ?? null;
+    $budget = $override !== null
+        ? 2 * (int) $override
+        : seed_params()['idle_minutes'] * 60;
+
+    if (time() - (int) $_SESSION['last_activity'] > $budget) {
         $_SESSION = [];
         if (session_status() === PHP_SESSION_ACTIVE) {
             session_destroy();
             session_start();
         }
-        $_SESSION['flash']['error'] = 'You were logged out because the page was idle for too long.';
+        $_SESSION['flash']['error'] = 'You were logged out because your session ended. Log in again to continue.';
         if (str_contains((string) ($_SERVER['SCRIPT_NAME'] ?? ''), '/api/')) {
             json_response(['error' => 'Session expired'], 401);
         }
         redirect('login.php?timeout=1');
     }
-    $_SESSION['last_activity'] = time();
+    // Only full page loads renew the session. API endpoints — such as the
+    // dashboard's 60-second data poll — must not keep an expiring session
+    // alive; the dedicated ping endpoint renews it explicitly.
+    if (!str_contains((string) ($_SERVER['SCRIPT_NAME'] ?? ''), '/api/')) {
+        $_SESSION['last_activity'] = time();
+    }
 }
 
 /* ------------------------------------------------------------------ */

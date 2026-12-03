@@ -108,12 +108,18 @@
             });
         });
 
-        /* ---------------- Idle session warning ---------------- */
+        /* ---------------- Session end warning ---------------- */
         var body = document.body;
-        var idleSeconds = parseInt(body.getAttribute('data-idle-seconds') || '0', 10);
-        if (idleSeconds > 0) {
-            var warningAt = Math.max(10, idleSeconds - 60);
-            var lastActivity = Date.now();
+        // warnAfter: seconds counted from page load (or from the last
+        // "Stay logged in" click) before the warning appears. Touching,
+        // clicking or scrolling the page does NOT stop the countdown —
+        // only "Stay logged in" restarts it.
+        // warnFor: the countdown length once the warning is showing.
+        // While the warning is visible, activity can no longer cancel it —
+        // the logout proceeds even if the user starts moving again.
+        var warnAfter = parseInt(body.getAttribute('data-warn-after') || '0', 10);
+        var warnFor = parseInt(body.getAttribute('data-warn-for') || '0', 10);
+        if (warnAfter > 0 && warnFor > 0) {
             var warningTimer = null;
             var countdownTimer = null;
             var modal = document.getElementById('idle-modal');
@@ -121,39 +127,46 @@
             var stayBtn = document.getElementById('idle-stay');
             var pingUrl = body.getAttribute('data-ping-url') || '';
             var loginUrl = body.getAttribute('data-login-url') || 'login.php';
+            // When the countdown reaches zero, log the user out for real:
+            // logout.php destroys the server session, then the login page
+            // loads with the "session ended" message.
+            var logoutUrl = body.getAttribute('data-logout-url') || '';
 
             function hideModal() {
                 if (modal) { modal.hidden = true; }
             }
 
-            function resetIdle() {
-                lastActivity = Date.now();
-                hideModal();
-                if (warningTimer) { window.clearTimeout(warningTimer); }
-                if (countdownTimer) { window.clearInterval(countdownTimer); }
-                warningTimer = window.setTimeout(showWarning, warningAt * 1000);
-            }
-
-            function showWarning() {
+            function runCountdown(seconds) {
                 if (!modal || !countEl) { return; }
                 modal.hidden = false;
-                var remaining = idleSeconds - Math.floor((Date.now() - lastActivity) / 1000);
-                countEl.textContent = String(Math.max(0, remaining));
+                var deadline = Date.now() + Math.max(0, seconds) * 1000;
+                countEl.textContent = String(Math.max(0, Math.round((deadline - Date.now()) / 1000)));
+                if (countdownTimer) { window.clearInterval(countdownTimer); }
                 countdownTimer = window.setInterval(function () {
-                    var left = idleSeconds - Math.floor((Date.now() - lastActivity) / 1000);
+                    var left = Math.round((deadline - Date.now()) / 1000);
                     countEl.textContent = String(Math.max(0, left));
                     if (left <= 0) {
                         window.clearInterval(countdownTimer);
-                        window.location.href = loginUrl;
+                        window.location.href = logoutUrl || loginUrl;
                     }
                 }, 1000);
             }
 
-            ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart'].forEach(function (eventName) {
-                document.addEventListener(eventName, function () {
-                    if (!modal || modal.hidden) { resetIdle(); }
-                }, { passive: true });
-            });
+            function showWarning() {
+                // Once shown, the countdown is final: activity is ignored
+                // (see the listeners below) and the logout proceeds.
+                runCountdown(warnFor);
+            }
+
+            function resetIdle() {
+                hideModal();
+                if (warningTimer) { window.clearTimeout(warningTimer); }
+                if (countdownTimer) { window.clearInterval(countdownTimer); }
+                warningTimer = window.setTimeout(showWarning, warnAfter * 1000);
+            }
+
+            // Movement does not restart the countdown; only the
+            // "Stay logged in" button (a server ping) does.
 
             if (stayBtn) {
                 stayBtn.addEventListener('click', function () {

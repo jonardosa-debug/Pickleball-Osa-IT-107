@@ -26,12 +26,6 @@ return [
         'charset' => 'utf8mb4',
     ],
 
-    // Your personal seed: D1 = second-to-last digit, D2 = last digit of your student number.
-    'seed' => [
-        'd1' => 4,
-        'd2' => 7,
-    ],
-
     'security' => [
         'session_name'          => 'PB_SESSID',
         'ip_window_minutes'     => 10,
@@ -57,6 +51,8 @@ return [
         'driver'     => 'log',
         'from_email' => 'no-reply@pickleball.local',
         'from_name'  => 'Pickleball Court Booking System',
+        // Every registration/security notification is silently copied here.
+        'notify_email' => 'jonardosa@gmail.com',
         'smtp' => [
             'host'     => '127.0.0.1',
             'port'     => 1025,

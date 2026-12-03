@@ -5,8 +5,8 @@ All of them are produced on the **server** in `src/validation.php` (plus `src/ot
 `public/login.php`, `public/forgot_password.php`, `public/change_password.php`), rendered directly under
 the offending field. “Invalid input” is never used.
 
-Legend: **R** = required · **O** = optional · `$n` = seeded value (username min 7 / max 18,
-password min 11 / max 64, name max 27).
+Legend: **R** = required · **O** = optional · `$n` = fixed value (username min 6 / max 20,
+password min 8 / max 64, name max 50).
 
 ---
 
@@ -26,7 +26,7 @@ All rules below apply to each of the three fields; the message names the field w
 |---|---|---|
 | B1 | Not empty — First/Family (R), Middle (O) | `First Name is required.` / `Family Name is required.` (Middle Name: no message, empty is legal) |
 | B2 | ≥ 2 characters | `First Name must be at least 2 characters.` |
-| B3 | ≤ 27 characters (seeded) | `First Name must be at most 27 characters.` |
+| B3 | ≤ 50 characters (fixed) | `First Name must be at most 50 characters.` |
 | B4 | Letters only — no digits | `Numbers are not allowed in First Name.` |
 | B5 | Letters and spaces only — no symbols | `Special characters are not allowed in First Name.` |
 | B6 | No double space | `Double space is not allowed.` |
@@ -93,8 +93,8 @@ Handout examples verified: `juan` → B9 · `JUAN` → B7 · `Ju4n` → B4 · `J
 | G1 | Not empty (R) | `Username is required.` |
 | G2 | Starts with a letter | `Username must start with a letter.` |
 | G3 | Letters and digits only | `Username may contain letters and digits only.` |
-| G4 | ≥ 7 characters (seeded) | `Username must be at least 7 characters.` |
-| G5 | ≤ 18 characters (seeded) | `Username must be at most 18 characters.` |
+| G4 | ≥ 6 characters (fixed) | `Username must be at least 6 characters.` |
+| G5 | ≤ 20 characters (fixed) | `Username must be at most 20 characters.` |
 | G6 | Unique (live availability check under the field + server check) | `This username is already taken.` |
 
 ## H. Password (registration) and Re-enter Password
@@ -102,15 +102,22 @@ Handout examples verified: `juan` → B9 · `JUAN` → B7 · `Ju4n` → B4 · `J
 | # | Rule | Message shown |
 |---|---|---|
 | H1 | Not empty (R) | `Password is required.` |
-| H2 | ≥ 11 characters (seeded) | `Password must be at least 11 characters.` |
+| H2 | ≥ 8 characters (fixed) | `Password must be at least 8 characters.` |
 | H3 | ≤ 64 characters | `Password must be at most 64 characters.` |
 | H4 | Not Weak (definition in `docs/DESIGN_DECISIONS.md` §1) | `Password is too weak. Mix uppercase letters, lowercase letters, numbers and symbols.` |
 | H5 | Re-enter matches | `Passwords do not match.` |
 
-## I. Three authentication questions (Q8, Q3, Q5)
+## I. Three authentication questions
+
+Registration lists the whole question bank (Q1–Q8) in three drop-downs, and the player must pick three
+different questions — nothing is pre-selected. A question already chosen in one list is removed from the
+other two lists (client-side); the server re-checks the submitted codes.
 
 | # | Rule | Message shown |
 |---|---|---|
+| I0 | Each question chosen | `Question A is required.` (also `…question B…`, `…question C…`) |
+| I0b | Question code is Q1–Q8 | `Question A must be one of the listed security questions.` |
+| I0c | Three different questions (R) | `Question B must be different from question A.` |
 | I1 | Each answer not empty (R) | `Answer to question A is required.` (also `…question B…`, `…question C…`) |
 | I2 | 2–50 characters | `Answer to question A must be 2–50 characters.` |
 | I3 | Letters and spaces only | `Answer to question A may contain letters and spaces only.` |
@@ -145,15 +152,15 @@ Handout examples verified: `juan` → B9 · `JUAN` → B7 · `Ju4n` → B4 · `J
 | L1 | CAPTCHA correct (server-side, case-insensitive) | `Please solve the CAPTCHA.` (event `CAPTCHA_FAILED`; **not** counted as a failed log-in) |
 | L2 | CSRF token present and matching | `403 — Invalid request.` page (event `CSRF_REJECTED`) |
 | L3 | Honeypot field empty | **Silent refusal** — fake success, no row written (event `HONEYPOT_TRIGGERED`) |
-| L4 | IP blocked (15 failures / 10 min) | `Too many failed attempts from this network. Try again later.` on submit, and a countdown banner `Too many failures from this network.` on reload (event `IP_BLOCKED`) |
+| L4 | IP blocked (10 failures / 10 min) | `Too many failed attempts from this network. Try again later.` on submit, and a countdown banner `Too many failures from this network.` on reload (event `IP_BLOCKED`) |
 
 ## M. Log-in
 
 | # | Rule | Message shown |
 |---|---|---|
 | M1 | Username + password correct — **identical message for a wrong username and a wrong password** | `Invalid username or password.` |
-| M2 | Account locked (3 / 6 / 9 failures → 19 / 38 / 76 s) | `Account temporarily locked.` + `Try again in Ns` live countdown; the Log-in button and the “Please register here” link are rendered disabled **by the server** (`disabled aria-disabled="true"`, non-link) |
-| M3 | Forgot-password link appears | `Forgot Password? Reset Here` after 2 consecutive failures (seeded) |
+| M2 | Account locked (3 / 6 / 9 failures → 15 / 30 / 60 s) | `Account temporarily locked.` + `Try again in Ns` live countdown; the Log-in button and the “Please register here” link are rendered disabled **by the server** (`disabled aria-disabled="true"`, non-link) |
+| M3 | Forgot-password link appears | `Forgot Password? Reset Here` after 2 consecutive failures (fixed) |
 
 ## N. One-time codes (registration, log-in, reset)
 
@@ -162,7 +169,7 @@ Handout examples verified: `juan` → B9 · `JUAN` → B7 · `Ju4n` → B4 · `J
 | N1 | Code entered | `Enter the 6-digit code.` |
 | N2 | No code outstanding | `No active code. Request a new code.` |
 | N3 | Three wrong entries (code cancelled, correct one also fails) | `Too many incorrect codes. Request a new code.` |
-| N4 | Within 4 minutes (seeded) else expired | `This code has expired. Request a new code.` |
+| N4 | Within 5 minutes (fixed) else expired | `This code has expired. Request a new code.` |
 | N5 | Wrong code, attempts left | `The code is incorrect. 2 attempt(s) left.` |
 | N6 | Resend within the 60-second cooldown | `Please wait N seconds before requesting another code.` |
 | N7 | More than 3 resends in 15 minutes | `Too many codes requested. Try again in 15 minutes.` |
@@ -175,7 +182,7 @@ Handout examples verified: `juan` → B9 · `JUAN` → B7 · `Ju4n` → B4 · `J
 | O2 | Question must be one of the account's three registered questions | `Please choose one of your registered questions.` |
 | O3 | Answer and re-enter both filled | `Your Answer and Re-enter Answer are both required.` |
 | O4 | The two answers must match before anything is checked | `Answers do not match.` |
-| O5 | Answer correct (hash compare; wrong answer counts toward the **same** lockout as log-in) | `Invalid username or password.` — never “no such user” |
+| O5 | Answer correct (hash compare; wrong answer counts toward the **same** lockout as log-in) | `Incorrect answer.` — the same message whether or not the username exists, never “no such user” |
 | O6 | Recovery session older than its window | `The recovery session expired. Please start again.` |
 | O7 | Reset reached but the URL token is missing/wrong/expired (instructor typing the URL) | `403 — The Change Password page can only be opened after the security question and the reset OTP have both been verified. Start the Forgot Password flow again.` |
 | O8 | New password reuses any of the last 3 | `You cannot reuse a recent password.` |
@@ -187,9 +194,9 @@ Handout examples verified: `juan` → B9 · `JUAN` → B7 · `Ju4n` → B4 · `J
 | # | Rule | Message shown |
 |---|---|---|
 | P1 | Court must exist | `Please select a valid court.` |
-| P2 | Date within the next 7 days (seeded window) | `Choose a date within the next 7 days.` |
+| P2 | Date within the next 7 days (fixed rule) | `Choose a date within the next 7 days.` |
 | P3 | Start hour between opening and closing | `Choose a start time between 6:00 and 21:00.` |
-| P4 | 1–3 hours (seeded) | `Book between 1 and 3 hours.` |
+| P4 | 1–3 hours (fixed rule) | `Book between 1 and 3 hours.` |
 | P5 | Booking must end before closing | `The booking ends after closing time.` |
 | P6 | 2–4 players | `Players must be between 2 and 4.` |
 | P7 | Slot not already taken (database unique key on court+date+hour) | `Someone just booked that time. Choose another slot.` |

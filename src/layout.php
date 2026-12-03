@@ -14,30 +14,37 @@ function page_header(string $title, string $active = '', string $bodyClass = '')
     $owner = (string) config('app.owner', '');
     $year = date('Y');
 
+    // Center navigation — minimal, per the system owner.
+    $links = [
+        ['label' => 'Home', 'href' => url('index.php'), 'key' => 'home'],
+    ];
+    // Right side of the header: account controls when signed in, auth buttons otherwise.
+    $headerActions = $loggedIn
+        ? [
+            ['label' => 'My Account', 'href' => url('profile.php'), 'class' => 'btn secondary small'],
+            ['label' => 'Log Out', 'href' => url('logout.php?csrf_token=' . rawurlencode(csrf_token())), 'class' => 'btn small'],
+        ]
+        : [
+            ['label' => 'Log in', 'href' => url('login.php'), 'class' => 'btn secondary small'],
+            ['label' => 'Register', 'href' => url('register.php'), 'class' => 'btn gold small'],
+        ];
+    // Idle session end: quiet seconds before the warning + the countdown
+    // length. Demo override: 10s + 10s countdown — the countdown runs even
+    // while the user is touching the dashboard (20s total ends the session).
+    // Standard: 10 minutes idle, warned one minute before.
+    $warnAfter = 0;
+    $warnFor = 0;
     if ($loggedIn) {
-        $links = [
-            ['label' => 'Home', 'href' => url('index.php'), 'key' => 'home'],
-            ['label' => 'Log-out', 'href' => url('logout.php?csrf_token=' . rawurlencode(csrf_token())), 'key' => 'logout'],
-        ];
-    } elseif ($active === 'login') {
-        $links = [
-            ['label' => 'Home', 'href' => url('index.php'), 'key' => 'home'],
-            ['label' => 'Register', 'href' => url('register.php'), 'key' => 'register'],
-        ];
-    } elseif ($active === 'register') {
-        $links = [
-            ['label' => 'Home', 'href' => url('index.php'), 'key' => 'home'],
-            ['label' => 'Log-in', 'href' => url('login.php'), 'key' => 'login'],
-        ];
-    } else {
-        $links = [
-            ['label' => 'Home', 'href' => url('index.php'), 'key' => 'home'],
-            ['label' => 'Register', 'href' => url('register.php'), 'key' => 'register'],
-            ['label' => 'Log-in', 'href' => url('login.php'), 'key' => 'login'],
-        ];
+        $override = seed_params()['idle_seconds'] ?? null;
+        if ($override !== null) {
+            $warnAfter = (int) $override;
+            $warnFor = (int) $override;
+        } else {
+            $warnFor = 60;
+            $warnAfter = max(10, seed_params()['idle_minutes'] * 60 - $warnFor);
+        }
     }
-
-    $idleSeconds = $loggedIn ? seed_params()['idle_minutes'] * 60 : 0;
+    $idleSeconds = $warnAfter + $warnFor;
     ?>
 <!doctype html>
 <html lang="en">
@@ -46,11 +53,15 @@ function page_header(string $title, string $active = '', string $bodyClass = '')
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="<?= e($app) ?> — secure registration, authentication and monitoring.">
     <title><?= e($title) ?> · <?= e($app) ?></title>
-    <link rel="stylesheet" href="<?= e(asset('css/styles.css')) ?>">
+    <?php $cssVersion = is_file(PUBLIC_DIR . '/assets/css/styles.css') ? (string) filemtime(PUBLIC_DIR . '/assets/css/styles.css') : ''; ?>
+    <link rel="stylesheet" href="<?= e(asset('css/styles.css')) ?><?= $cssVersion !== '' ? '?v=' . e($cssVersion) : '' ?>">
+    <?php $glassVersion = is_file(PUBLIC_DIR . '/assets/css/glass.css') ? (string) filemtime(PUBLIC_DIR . '/assets/css/glass.css') : ''; ?>
+    <link rel="stylesheet" href="<?= e(asset('css/glass.css')) ?><?= $glassVersion !== '' ? '?v=' . e($glassVersion) : '' ?>">
 </head>
 <body<?= $bodyClass !== '' ? ' class="' . e($bodyClass) . '"' : '' ?>
-      data-idle-seconds="<?= (int) $idleSeconds ?>" data-idle-warning="60"
+      data-warn-after="<?= (int) $warnAfter ?>" data-warn-for="<?= (int) $warnFor ?>"
       data-login-url="<?= e(url('login.php?timeout=1')) ?>"
+      data-logout-url="<?= e(url('logout.php?csrf_token=' . rawurlencode(csrf_token()) . '&reason=timeout')) ?>"
       data-ping-url="<?= e(url('api/ping.php')) ?>">
 <div class="prospect-name"><?= e($app) ?></div>
 <header class="site-header">
@@ -65,6 +76,11 @@ function page_header(string $title, string $active = '', string $bodyClass = '')
                    href="<?= e($link['href']) ?>"><?= e($link['label']) ?></a>
             <?php endforeach; ?>
         </nav>
+        <div class="header-actions">
+            <?php foreach ($headerActions as $action): ?>
+                <a class="<?= e($action['class']) ?>" href="<?= e($action['href']) ?>"><?= e($action['label']) ?></a>
+            <?php endforeach; ?>
+        </div>
     </div>
 </header>
 <?php
@@ -99,14 +115,17 @@ function page_footer(array $scripts = []): void
 </footer>
 <div class="idle-modal" id="idle-modal" hidden>
     <div class="idle-box" role="dialog" aria-modal="true" aria-labelledby="idle-title">
-        <h2 id="idle-title">Still there?</h2>
-        <p>You will be logged out in <strong id="idle-count">60</strong> seconds because the page has been idle.</p>
+        <h2 id="idle-title">Session ending</h2>
+        <p>You will be logged out in <strong id="idle-count">60</strong> seconds because your session is about to end. Log in again to continue.</p>
         <button type="button" class="btn" id="idle-stay">Stay logged in</button>
     </div>
 </div>
-<script src="<?= e(asset('js/main.js')) ?>"></script>
+<?php $mainVersion = is_file(PUBLIC_DIR . '/assets/js/main.js') ? (string) filemtime(PUBLIC_DIR . '/assets/js/main.js') : ''; ?>
+<script src="<?= e(asset('js/main.js')) ?><?= $mainVersion !== '' ? '?v=' . e($mainVersion) : '' ?>"></script>
 <?php foreach ($scripts as $script): ?>
-    <script src="<?= e(asset('js/' . $script)) ?>"></script>
+    <?php $scriptFile = PUBLIC_DIR . '/assets/js/' . $script; ?>
+    <?php $scriptVersion = is_file($scriptFile) ? (string) filemtime($scriptFile) : ''; ?>
+    <script src="<?= e(asset('js/' . $script)) ?><?= $scriptVersion !== '' ? '?v=' . e($scriptVersion) : '' ?>"></script>
 <?php endforeach; ?>
 </body>
 </html>
