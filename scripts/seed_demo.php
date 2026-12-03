@@ -86,8 +86,8 @@ create_demo_user([
     'province'         => 'Agusan del Norte',
     'country'          => 'Philippines',
     'zip_code'         => '8600',
-    'email'            => 'admin@example.com',
-    'username'         => 'admin',
+    'email'            => 'jonard.osa@csucc.edu.ph',
+    'username'         => 'jonardosa',
     'password'         => 'Admin#Pickleball2026',
     'role'             => 'admin',
     'emergency_contact'=> '09171234567',
@@ -176,7 +176,7 @@ if ((int) $demoExists->fetchColumn() === 0) {
     $targets = [
         ['2023-0147', 'jdelacruz'],
         ['2023-0148', 'mreyes'],
-        ['0000-0001', 'admin'],
+        ['0000-0001', 'jonardosa'],
     ];
     for ($i = 0; $i < 16; $i++) {
         [$uid, $uname] = $targets[$i % 3];
@@ -219,7 +219,7 @@ if ((int) $demoExists->fetchColumn() === 0) {
 }
 
 echo "\nTest accounts (passwords are case-sensitive):\n";
-echo "  admin      admin@example.com      Admin#Pickleball2026   (admin)\n";
+echo "  jonardosa  jonard.osa@csucc.edu.ph  Admin#Pickleball2026  (admin)\n";
 echo "  jdelacruz  jdelacruz@example.com  Player#Pickleball1    (user)\n";
 echo "  mreyes     mreyes@example.com     Player#Pickleball2    (user)\n";
 echo "Auth answers for all: Bantay / Maria / Rizal\n";

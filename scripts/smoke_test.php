@@ -440,7 +440,7 @@ $adminPage = http('GET', '/login.php');
 $code = fetch_captcha();
 http('POST', '/login.php', [
     'csrf_token' => form_csrf($adminPage['body']),
-    'username'   => 'admin',
+    'username'   => (string) (getenv('PB_ADMIN_USERNAME') ?: 'jonardosa'),
     'password'   => (string) (getenv('PB_ADMIN_PASSWORD') ?: 'Admin#Pickleball2026'),
     'captcha'    => $code,
 ]);
