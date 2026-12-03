@@ -68,7 +68,10 @@ function send_mail(string $to, string $subject, string $htmlBody, string $textBo
             $mail->Subject = $subject;
             $mail->Body    = $htmlBody;
             $mail->AltBody = $textBody;
-            return $mail->send();
+            if ($mail->send()) {
+                return true;
+            }
+            error_log('SMTP send failed: ' . $mail->ErrorInfo);
         }
     } catch (Throwable $e) {
         error_log('SMTP send failed: ' . $e->getMessage());
