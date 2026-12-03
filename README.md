@@ -80,7 +80,7 @@ pickleball-system/
 │   ├── selftest.php        ← 51 checks against a running server
 │   └── smoke_test.php      ← 68-check end-to-end flow test
 ├── src/                  ← bootstrap, validation, OTP, lockout, alerts, mailer, layout
-└── vendor/PHPMailer/      ← git-ignored
+└── vendor/PHPMailer/      ← vendored so a fresh clone works without Composer
 ```
 
 ## 4. Day-to-day commands
@@ -123,7 +123,8 @@ Security answers for all three: **Bantay / Maria / Rizal**. Details in `docs/TES
 
 ## 7. Git and secrets
 
-`.gitignore` excludes `config.php`, `vendor/`, `logs/`, and the local Node prototype. **No password, App
+`.gitignore` excludes `config.php`, `logs/`, and the local Node prototype. PHPMailer is vendored so the
+project runs on a fresh clone without Composer. **No password, App
 Password, encryption key or database credential has ever been committed** — the only committed configuration
 is `config.sample.php` with placeholder values. Search the history with `git log -p -S "Pickleball"` if you
 want to verify it yourself.
